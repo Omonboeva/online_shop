@@ -1,18 +1,32 @@
-# views_template.py — Django template-based views (Session auth)
-# Bu faylni store/views.py ga qo'shing yoki alohida faylda saqlang
 
-from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
-from django.db.models import Q, Sum, Count
+from django.db.models import Q, Sum, Count, Avg
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_http_methods
 
 from .models import (
     CustomUser, Category, Product, Comment,
-    Cart, CartItem, Order, OrderItem, ProductLike, RecentlyViewed
+    Cart, CartItem, Order, OrderItem, ProductLike, RecentlyViewed,
+    Wishlist, CompareList, ProductQuestion, ProductAnswer,
+    Coupon, RefundRequest, DeliveryAddress,
+    EmailVerificationToken, ActivityLog
 )
+
+
+from django.shortcuts import render, get_object_or_404, redirect
+
+from django.core.mail import send_mail
+from django.conf import settings
+from django.utils import timezone
+
+
+
+
+
+
+
 
 
 def is_admin(user):
@@ -454,21 +468,6 @@ def order_status_update_view(request, pk):
 
 
 
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.decorators import login_required, user_passes_test
-from django.contrib import messages
-from django.core.mail import send_mail
-from django.conf import settings
-from django.utils import timezone
-from django.db.models import Avg, Q
-from django.contrib.auth import login
-
-from .models import Product, Order
-from .models import (
-    Wishlist, CompareList, ProductQuestion, ProductAnswer,
-    Coupon, RefundRequest, DeliveryAddress,
-    EmailVerificationToken, ActivityLog
-)
 
 
 def get_client_ip(request):
@@ -487,9 +486,12 @@ def is_admin(user):
     return user.is_staff
 
 
-# ════════════════════════════════════════
-# 1. WISHLIST
-# ════════════════════════════════════════
+
+
+
+
+
+
 @login_required
 def wishlist_view(request):
     items = Wishlist.objects.filter(user=request.user).select_related('product__category')
@@ -531,9 +533,12 @@ def wishlist_add_to_cart_view(request, item_id):
     return redirect('wishlist')
 
 
-# ════════════════════════════════════════
-# 2. MAHSULOT TAQQOSLASH
-# ════════════════════════════════════════
+
+
+
+
+
+
 @login_required
 def compare_view(request):
     compare_list, _ = CompareList.objects.get_or_create(user=request.user)
@@ -581,9 +586,15 @@ def compare_clear_view(request):
     return redirect('compare')
 
 
-# ════════════════════════════════════════
-# 3. SAVOL/JAVOB (Q&A)
-# ════════════════════════════════════════
+
+
+
+
+
+
+
+
+
 @login_required
 def question_create_view(request, product_id):
     product = get_object_or_404(Product, pk=product_id)
@@ -630,9 +641,13 @@ def question_delete_view(request, pk):
     return redirect('product-detail', pk=product_pk)
 
 
-# ════════════════════════════════════════
-# 4. KUPON / PROMO KOD
-# ════════════════════════════════════════
+
+
+
+
+
+
+
 @login_required
 def apply_coupon_view(request):
     """AJAX yoki form orqali kupon tekshirish"""
@@ -670,9 +685,13 @@ def remove_coupon_view(request):
     return redirect('cart')
 
 
-# ════════════════════════════════════════
-# 5. BUYURTMA QAYTARISH (REFUND)
-# ════════════════════════════════════════
+
+
+
+
+
+
+
 @login_required
 def refund_request_view(request, order_id):
     order = get_object_or_404(Order, pk=order_id, user=request.user)
@@ -732,9 +751,13 @@ def admin_refund_update_view(request, pk):
     return redirect('admin-refunds')
 
 
-# ════════════════════════════════════════
-# 6. YETKAZIB BERISH MANZILLARI
-# ════════════════════════════════════════
+
+
+
+
+
+
+
 @login_required
 def address_list_view(request):
     addresses = DeliveryAddress.objects.filter(user=request.user)
@@ -798,9 +821,15 @@ def address_set_default_view(request, pk):
     return redirect('address-list')
 
 
-# ════════════════════════════════════════
-# 7. EMAIL TASDIQLASH
-# ════════════════════════════════════════
+
+
+
+
+
+
+
+
+
 def send_verification_email(user, request):
     token, _ = EmailVerificationToken.objects.get_or_create(user=user)
     verify_url = request.build_absolute_uri(f'/verify-email/{token.token}/')
@@ -857,9 +886,15 @@ def resend_verification_view(request):
     return redirect('profile')
 
 
-# ════════════════════════════════════════
-# 8. FAOLLIK TARIXI
-# ════════════════════════════════════════
+
+
+
+
+
+
+
+
+
 @login_required
 def activity_log_view(request):
     logs = ActivityLog.objects.filter(user=request.user)
