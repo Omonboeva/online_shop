@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Oxirgi ko'rilganlar — ShopUz{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="page-header">
+    <h1><i class="bi bi-clock-history me-2"></i>Oxirgi ko'rilganlar</h1>
+    <p>So'nggi ko'rgan mahsulotlaringiz</p>
+  </div>
+
+  {% if recently_viewed %}
+  <div class="row g-3">
+    {% for rv in recently_viewed %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="card-custom product-card" style="display:flex;flex-direction:column;height:100%;">
+        <a href="{% url 'product-detail' rv.product.pk %}" style="text-decoration:none;color:inherit;">
+          <div style="aspect-ratio:1;background:var(--c-bg);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:var(--radius-lg) var(--radius-lg) 0 0;">
+            {% if rv.product.image %}
+              <img src="{{ rv.product.image.url }}" style="width:100%;height:100%;object-fit:cover;" />
+            {% else %}
+              <i class="bi bi-image" style="font-size:3rem;color:var(--c-muted);"></i>
+            {% endif %}
+          </div>
+          <div class="p-3">
+            <div style="font-family:var(--font-display);font-weight:700;margin-bottom:.3rem;">{{ rv.product.name }}</div>
+            <div style="font-size:.75rem;color:var(--c-muted);margin-bottom:.4rem;">{{ rv.viewed_at|timesince }} oldin ko'rildi</div>
+            <div style="font-weight:700;color:var(--c-accent2);">{{ rv.product.price|floatformat:0 }} so'm</div>
+          </div>
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-clock-history" style="font-size:4rem;color:var(--c-muted);display:block;margin-bottom:1rem;"></i>
+    <h3>Hali ko'rilmagan</h3>
+    <p class="text-muted-custom">Mahsulotlarni ko'rib chiqing va ular bu yerda saqlanadi</p>
+    <a href="{% url 'product-list' %}" class="btn btn-primary mt-3">
+      <i class="bi bi-grid me-2"></i>Mahsulotlarga o'tish
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

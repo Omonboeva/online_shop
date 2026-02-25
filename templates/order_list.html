@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% block title %}Buyurtmalarim — ShopUz{% endblock %}
+
+{% block extra_css %}
+<style>
+  .order-card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 1rem;
+    transition: box-shadow .2s;
+  }
+  .order-card:hover { box-shadow: var(--shadow-md); }
+
+  .order-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: .75rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--c-border);
+    background: var(--c-bg);
+  }
+
+  .order-body { padding: 1rem 1.25rem; }
+
+  .order-product-mini {
+    display: flex; align-items: center; gap: .6rem;
+    font-size: .85rem;
+    padding: .4rem 0;
+    border-bottom: 1px solid var(--c-border);
+  }
+  .order-product-mini:last-child { border-bottom: none; }
+  .order-mini-img {
+    width: 40px; height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    overflow: hidden; display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .order-mini-img img { width:100%;height:100%;object-fit:cover; }
+
+  .status-timeline {
+    display: flex; align-items: center; gap: 0;
+    margin: .75rem 0 0;
+  }
+  .tl-step {
+    flex: 1; text-align: center;
+    position: relative;
+  }
+  .tl-dot {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--c-border);
+    margin: 0 auto .3rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .65rem; color: var(--c-muted);
+    border: 2px solid var(--c-border);
+    z-index: 1; position: relative;
+  }
+  .tl-dot.done  { background: var(--c-success); border-color: var(--c-success); color: #fff; }
+  .tl-dot.current { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+  .tl-dot.cancel  { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
+  .tl-label { font-size: .65rem; color: var(--c-muted); }
+  .tl-label.active { color: var(--c-accent); font-weight: 600; }
+  .tl-line {
+    position: absolute; top: 11px; left: calc(50% + 12px);
+    right: calc(-50% + 12px);
+    height: 2px; background: var(--c-border);
+  }
+  .tl-line.done { background: var(--c-success); }
+
+  .empty-orders {
+    text-align: center; padding: 5rem 1rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+      <h1>Buyurtmalarim</h1>
+      <p>{{ orders.count }} ta buyurtma</p>
+    </div>
+    <a href="{% url 'product-list' %}" class="btn btn-outline-custom">
+      <i class="bi bi-plus me-1"></i>Yangi xarid
+    </a>
+  </div>
+
+  {% if orders %}
+    {% for order in orders %}
+    <div class="order-card">
+      <!-- Header -->
+      <div class="order-header">
+        <div>
+          <div style="font-size:.75rem;color:var(--c-muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;">Buyurtma №</div>
+          <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;">#{{ order.id }}</div>
+        </div>
+        <div class="text-center">
+          <div style="font-size:.75rem;color:var(--c-muted);">Sana</div>
+          <div style="font-size:.875rem;font-weight:600;">{{ order.created_at|date:"d.m.Y" }}</div>
+        </div>
+        <div class="text-center">
+          <div style="font-size:.75rem;color:var(--c-muted);">Jami</div>
+          <div style="font-size:1rem;font-weight:700;color:var(--c-accent2);">{{ order.total_price|floatformat:0 }} so'm</div>
+        </div>
+        <div>
+          <span class="badge-custom badge-{{ order.status }}">
+            {% if order.status == 'pending' %}Kutilmoqda
+            {% elif order.status == 'processing' %}Jarayonda
+            {% elif order.status == 'shipped' %}Yetkazilmoqda
+            {% elif order.status == 'delivered' %}Yetkazildi
+            {% elif order.status == 'cancelled' %}Bekor qilindi
+            {% endif %}
+          </span>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{% url 'order-detail' order.pk %}" class="btn btn-outline-custom btn-sm">Batafsil</a>
+          {% if order.status == 'pending' or order.status == 'processing' %}
+          <form method="POST" action="{% url 'order-cancel' order.pk %}"
+                onsubmit="return confirm('Buyurtmani bekor qilasizmi?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--c-danger);">Bekor</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="order-body">
+        <!-- Status timeline -->
+        {% if order.status != 'cancelled' %}
+        <div class="status-timeline">
+          {% with statuses="pending,processing,shipped,delivered" %}
+          {% for s in statuses.split %}
+          {% endfor %}
+          {% endwith %}
+          {% for s, label in order.get_timeline %}
+          <div class="tl-step">
+            {% if not forloop.last %}<div class="tl-line {% if s == 'done' %}done{% endif %}"></div>{% endif %}
+            <div class="tl-dot {% if s == 'done' %}done{% elif s == 'current' %}current{% endif %}">
+              {% if s == 'done' %}<i class="bi bi-check"></i>{% else %}{{ forloop.counter }}{% endif %}
+            </div>
+            <div class="tl-label {% if s == 'current' %}active{% endif %}">{{ label }}</div>
+          </div>
+          {% empty %}
+          <!-- Fallback timeline -->
+          {% for item in "1234"|make_list %}
+          <div class="tl-step">
+            {% if not forloop.last %}<div class="tl-line"></div>{% endif %}
+            <div class="tl-dot">{{ forloop.counter }}</div>
+            <div class="tl-label">
+              {% if forloop.counter == 1 %}Buyurtma
+              {% elif forloop.counter == 2 %}Jarayon
+              {% elif forloop.counter == 3 %}Yetkazish
+              {% else %}Yetkazildi{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="d-flex align-items-center gap-2 py-2" style="color:var(--c-danger);font-size:.875rem;">
+          <i class="bi bi-x-circle-fill"></i>
+          <span>Buyurtma bekor qilindi — {{ order.updated_at|date:"d.m.Y" }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Products preview -->
+        <div class="mt-3">
+          {% for item in order.items.all|slice:":3" %}
+          <div class="order-product-mini">
+            <div class="order-mini-img">
+              {% if item.product and item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" />
+              {% else %}
+                <i class="bi bi-image" style="color:var(--c-muted);font-size:.8rem;"></i>
+              {% endif %}
+            </div>
+            <div class="flex-grow-1">{{ item.product_name }}</div>
+            <div style="color:var(--c-muted);">× {{ item.quantity }}</div>
+            <div style="font-weight:600;">{{ item.get_subtotal|floatformat:0 }} so'm</div>
+          </div>
+          {% endfor %}
+          {% if order.items.count > 3 %}
+          <div style="font-size:.8rem;color:var(--c-muted);padding-top:.4rem;">
+            + yana {{ order.items.count|add:"-3" }} ta mahsulot
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+  {% else %}
+  <div class="empty-orders">
+    <div style="font-size:4rem;color:var(--c-muted);margin-bottom:1rem;"><i class="bi bi-receipt"></i></div>
+    <h3>Buyurtma yo'q</h3>
+    <p class="text-muted-custom">Hali buyurtma bermagansiz</p>
+    <a href="{% url 'product-list' %}" class="btn btn-primary mt-3 px-5">
+      <i class="bi bi-bag me-2"></i>Xarid qilish
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

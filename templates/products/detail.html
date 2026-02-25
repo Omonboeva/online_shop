@@ -1,0 +1,383 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — ShopUz{% endblock %}
+
+{% block extra_css %}
+<style>
+  .product-gallery {
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .product-gallery img { width:100%; height:100%; object-fit:cover; }
+  .gallery-placeholder { font-size: 6rem; color: var(--c-muted); }
+
+  .stock-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--c-border);
+    overflow: hidden;
+    margin-top: .5rem;
+  }
+  .stock-fill {
+    height: 100%;
+    background: var(--c-success);
+    border-radius: 3px;
+    transition: width .6s ease;
+  }
+
+  .qty-control {
+    display: flex; align-items: center; gap: 0;
+    border: 1.5px solid var(--c-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    width: fit-content;
+  }
+  .qty-btn {
+    width: 40px; height: 42px;
+    border: none; background: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: var(--c-text);
+    transition: background .15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qty-btn:hover { background: var(--c-bg); }
+  .qty-input {
+    width: 52px;
+    border: none;
+    border-left: 1px solid var(--c-border);
+    border-right: 1px solid var(--c-border);
+    text-align: center;
+    font-size: .95rem;
+    font-weight: 600;
+    padding: 0;
+    height: 42px;
+    background: none;
+    outline: none;
+  }
+
+  .info-pill {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-md);
+    padding: .4rem .85rem;
+    font-size: .8rem;
+    color: var(--c-muted);
+  }
+
+  /* Comment */
+  .comment-card {
+    background: var(--c-bg);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--c-border);
+    margin-bottom: .75rem;
+  }
+  .comment-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--c-accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: .85rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .stars-input { display: flex; gap: .2rem; flex-direction: row-reverse; }
+  .stars-input input { display: none; }
+  .stars-input label {
+    cursor: pointer; font-size: 1.4rem; color: var(--c-border);
+    transition: color .15s;
+  }
+  .stars-input input:checked ~ label,
+  .stars-input label:hover,
+  .stars-input label:hover ~ label { color: var(--c-warning); }
+
+  .tab-custom .nav-link {
+    border-radius: var(--radius-md) !important;
+    color: var(--c-muted) !important;
+    font-size:.875rem; font-weight:500; padding:.5rem 1rem !important;
+  }
+  .tab-custom .nav-link.active {
+    background: var(--c-accent) !important;
+    color: #fff !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Breadcrumb -->
+  <nav style="font-size:.8rem;color:var(--c-muted);margin-bottom:1.5rem;">
+    <a href="{% url 'product-list' %}">Mahsulotlar</a>
+    {% if product.category %}
+    <span class="mx-2">/</span>
+    <a href="{% url 'product-list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+    {% endif %}
+    <span class="mx-2">/</span>
+    <span style="color:var(--c-text);">{{ product.name }}</span>
+  </nav>
+
+  <div class="row g-5">
+    <!-- Image -->
+    <div class="col-lg-5">
+      <div class="product-gallery">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" />
+        {% else %}
+          <div class="gallery-placeholder"><i class="bi bi-image"></i></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="col-lg-7">
+      <div class="d-flex align-items-start justify-content-between gap-3 mb-2">
+        <div>
+          {% if product.category %}
+          <span class="badge-custom" style="background:var(--c-accent-lt);color:var(--c-accent);">{{ product.category.name }}</span>
+          {% endif %}
+        </div>
+        <!-- Like button -->
+        {% if user.is_authenticated %}
+        <form method="POST" action="{% url 'product-like' product.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-custom"
+                  style="{% if product.is_liked %}color:var(--c-accent2);border-color:var(--c-accent2);{% endif %}">
+            <i class="bi bi-heart{% if product.is_liked %}-fill{% endif %} me-1"></i>
+            {{ product.likes_count }}
+          </button>
+        </form>
+        {% endif %}
+      </div>
+
+      <h1 style="font-size:clamp(1.5rem,3vw,2.2rem);">{{ product.name }}</h1>
+
+      <!-- Rating row -->
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="star-rating">
+          {% for i in "12345" %}
+          <i class="bi bi-star{% if forloop.counter <= product.avg_rating|default:0 %}-fill{% endif %}" style="font-size:.85rem;"></i>
+          {% endfor %}
+        </div>
+        <span style="font-size:.85rem;color:var(--c-muted);">{{ product.comments.count }} ta sharh</span>
+      </div>
+
+      <div style="font-size:2rem;font-weight:800;font-family:var(--font-display);color:var(--c-accent2);margin-bottom:1.25rem;">
+        {{ product.price|floatformat:0 }}
+        <span style="font-size:1rem;font-weight:500;color:var(--c-muted);">so'm</span>
+      </div>
+
+      <p style="color:var(--c-muted);font-size:.95rem;line-height:1.75;margin-bottom:1.5rem;">
+        {{ product.description }}
+      </p>
+
+      <!-- Stock -->
+      <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <span style="font-size:.8rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--c-muted);">Omborda</span>
+          <span style="font-size:.85rem;font-weight:600;
+            color:{% if product.stock > 10 %}var(--c-success){% elif product.stock > 0 %}#E9A84A{% else %}var(--c-danger){% endif %};">
+            {% if product.stock == 0 %}Tugagan{% else %}{{ product.stock }} ta{% endif %}
+          </span>
+        </div>
+        <div class="stock-bar">
+          <div class="stock-fill" style="width:{% if product.stock > 0 %}{{ product.stock|floatformat:0 }}%{% else %}0{% endif %};
+            background:{% if product.stock > 10 %}var(--c-success){% elif product.stock > 0 %}#E9A84A{% else %}var(--c-danger){% endif %};"></div>
+        </div>
+      </div>
+
+      <!-- Add to cart -->
+      {% if product.stock > 0 and user.is_authenticated %}
+      <form method="POST" action="{% url 'cart-add' %}" class="d-flex gap-3 align-items-center mb-4">
+        {% csrf_token %}
+        <input type="hidden" name="product" value="{{ product.pk }}" />
+        <div class="qty-control">
+          <button type="button" class="qty-btn" onclick="changeQty(-1)">
+            <i class="bi bi-dash"></i>
+          </button>
+          <input type="number" name="quantity" id="qtyInput" class="qty-input" value="1" min="1" max="{{ product.stock }}" />
+          <button type="button" class="qty-btn" onclick="changeQty(1)">
+            <i class="bi bi-plus"></i>
+          </button>
+        </div>
+        <button type="submit" class="btn btn-primary flex-grow-1" style="padding:.7rem;">
+          <i class="bi bi-bag-plus me-2"></i>Savatga qo'shish
+        </button>
+      </form>
+      {% elif not user.is_authenticated %}
+      <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary py-2 mb-4">
+        <i class="bi bi-person me-1"></i> Kirish va sotib olish
+      </a>
+      {% else %}
+      <button class="btn btn-outline-custom mb-4" disabled>
+        <i class="bi bi-x-circle me-1"></i> Mahsulot tugagan
+      </button>
+      {% endif %}
+
+      <!-- Info pills -->
+      <div class="d-flex flex-wrap gap-2">
+        <div class="info-pill"><i class="bi bi-truck"></i> Bepul yetkazib berish</div>
+        <div class="info-pill"><i class="bi bi-shield-check"></i> Kafolat mavjud</div>
+        <div class="info-pill"><i class="bi bi-arrow-counterclockwise"></i> 14 kun qaytarish</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs: Description + Comments -->
+  <div class="mt-5">
+    <ul class="nav gap-2 mb-4 tab-custom" id="prodTabs">
+      <li class="nav-item">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#commentsTab">
+          <i class="bi bi-chat-text me-1"></i> Sharhlar ({{ product.comments.count }})
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#relatedTab">
+          <i class="bi bi-grid me-1"></i> O'xshash mahsulotlar
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Comments -->
+      <div class="tab-pane fade show active" id="commentsTab">
+        <div class="row g-4">
+          <!-- Comment form -->
+          <div class="col-lg-4">
+            {% if user.is_authenticated %}
+            <div class="card-custom p-3">
+              <h6 class="mb-3">Sharh qoldiring</h6>
+              <form method="POST" action="{% url 'comment-list' product.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="product" value="{{ product.pk }}" />
+
+                <div class="mb-3">
+                  <label class="form-label">Reyting</label>
+                  <div class="stars-input justify-content-start">
+                    {% for i in "54321" %}
+                    <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}" {% if forloop.first %}checked{% endif %} />
+                    <label for="star{{ i }}"><i class="bi bi-star-fill"></i></label>
+                    {% endfor %}
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Sharh</label>
+                  <textarea name="text" class="form-control" rows="4"
+                            placeholder="Mahsulot haqida fikringiz…" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                  <i class="bi bi-send me-1"></i> Yuborish
+                </button>
+              </form>
+            </div>
+            {% else %}
+            <div class="card-custom p-3 text-center">
+              <i class="bi bi-chat-text" style="font-size:2rem;color:var(--c-muted);"></i>
+              <p class="mt-2 text-muted-custom" style="font-size:.875rem;">Sharh qoldirish uchun kirish lozim</p>
+              <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Kirish</a>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Comments list -->
+          <div class="col-lg-8">
+            {% if product.comments.all %}
+              {% for comment in product.comments.all %}
+              <div class="comment-card">
+                <div class="d-flex align-items-start gap-3">
+                  <div class="comment-avatar">{{ comment.user.username|first|upper }}</div>
+                  <div class="flex-grow-1">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-1">
+                      <div>
+                        <strong style="font-size:.9rem;">{{ comment.user.get_full_name|default:comment.user.username }}</strong>
+                        <span class="text-muted-custom ms-2" style="font-size:.75rem;">{{ comment.created_at|date:"d.m.Y" }}</span>
+                      </div>
+                      <div>
+                        <div class="star-rating" style="font-size:.8rem;">
+                          {% for i in "12345" %}
+                          <i class="bi bi-star{% if forloop.counter <= comment.rating %}-fill{% endif %}"></i>
+                          {% endfor %}
+                        </div>
+                      </div>
+                    </div>
+                    <p class="mt-2 mb-0" style="font-size:.9rem;">{{ comment.text }}</p>
+
+                    {% if user == comment.user or user.is_staff %}
+                    <div class="d-flex gap-2 mt-2">
+                      <a href="{% url 'comment-detail' comment.pk %}" class="btn btn-ghost btn-sm p-1"
+                         style="font-size:.8rem;color:var(--c-muted);">
+                        <i class="bi bi-pencil me-1"></i>Tahrirlash
+                      </a>
+                      <form method="POST" action="{% url 'comment-detail' comment.pk %}"
+                            onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+                        {% csrf_token %}
+                        <input type="hidden" name="_method" value="DELETE" />
+                        <button type="submit" class="btn btn-ghost btn-sm p-1" style="font-size:.8rem;color:var(--c-danger);">
+                          <i class="bi bi-trash me-1"></i>O'chirish
+                        </button>
+                      </form>
+                    </div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            {% else %}
+              <div class="text-center py-5">
+                <i class="bi bi-chat-text" style="font-size:3rem;color:var(--c-muted);display:block;margin-bottom:1rem;"></i>
+                <p class="text-muted-custom">Hali sharh yo'q. Birinchi bo'ling!</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Related -->
+      <div class="tab-pane fade" id="relatedTab">
+        <div class="row g-3">
+          {% for rel in related_products %}
+          <div class="col-6 col-md-3">
+            <a href="{% url 'product-detail' rel.pk %}" class="text-decoration-none">
+              <div class="card-custom">
+                <div style="aspect-ratio:1;background:var(--c-bg);display:flex;align-items:center;justify-content:center;border-radius:var(--radius-lg) var(--radius-lg) 0 0;overflow:hidden;">
+                  {% if rel.image %}
+                    <img src="{{ rel.image.url }}" style="width:100%;height:100%;object-fit:cover;" />
+                  {% else %}
+                    <i class="bi bi-image" style="font-size:2.5rem;color:var(--c-muted);"></i>
+                  {% endif %}
+                </div>
+                <div class="p-3">
+                  <div style="font-size:.875rem;font-weight:600;margin-bottom:.2rem;">{{ rel.name }}</div>
+                  <div style="color:var(--c-accent2);font-weight:700;">{{ rel.price|floatformat:0 }} so'm</div>
+                </div>
+              </div>
+            </a>
+          </div>
+          {% empty %}
+          <div class="col-12 text-center py-4 text-muted-custom">O'xshash mahsulotlar topilmadi</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function changeQty(delta) {
+    const input = document.getElementById('qtyInput');
+    let val = parseInt(input.value) + delta;
+    val = Math.max(1, Math.min(val, parseInt(input.max)));
+    input.value = val;
+  }
+</script>
+{% endblock %}

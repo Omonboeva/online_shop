@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% block title %}Buyurtma berish — ShopUz{% endblock %}
+
+{% block extra_css %}
+<style>
+  .checkout-steps {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 2.5rem;
+  }
+  .step {
+    display: flex; align-items: center; gap: .6rem;
+    font-size: .8rem; font-weight: 600; color: var(--c-muted);
+  }
+  .step.active { color: var(--c-accent); }
+  .step.done   { color: var(--c-success); }
+  .step-num {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--c-border);
+    color: var(--c-muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; font-weight: 700;
+    transition: all .3s;
+  }
+  .step.active .step-num { background: var(--c-accent); color: #fff; }
+  .step.done .step-num   { background: var(--c-success); color: #fff; }
+  .step-line { flex: 1; height: 2px; background: var(--c-border); margin: 0 .5rem; }
+  .step-line.done { background: var(--c-success); }
+
+  .order-item-row {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .75rem 0;
+    border-bottom: 1px solid var(--c-border);
+    font-size: .875rem;
+  }
+  .order-item-img {
+    width: 50px; height: 50px;
+    border-radius: var(--radius-md);
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    overflow: hidden; display: flex;
+    align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .order-item-img img { width:100%;height:100%;object-fit:cover; }
+
+  .map-placeholder {
+    height: 140px;
+    background: var(--c-bg);
+    border: 1.5px dashed var(--c-border);
+    border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--c-muted); font-size:.875rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .map-placeholder:hover { border-color: var(--c-accent); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:900px;">
+
+  <!-- Steps -->
+  <div class="checkout-steps">
+    <div class="step done">
+      <div class="step-num"><i class="bi bi-check"></i></div>
+      <span class="d-none d-sm-inline">Savat</span>
+    </div>
+    <div class="step-line done"></div>
+    <div class="step active">
+      <div class="step-num">2</div>
+      <span class="d-none d-sm-inline">Buyurtma</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <span class="d-none d-sm-inline">Tasdiqlash</span>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Form -->
+    <div class="col-lg-7">
+      <div class="card-custom p-4">
+        <h5 class="mb-1">Yetkazib berish manzili</h5>
+        <p class="text-muted-custom mb-4" style="font-size:.8rem;">To'g'ri manzil kiriting</p>
+
+        <form method="POST" action="{% url 'order-create' %}" id="orderForm">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label">Viloyat / Shahar</label>
+            <select name="region" class="form-select">
+              <option value="">Tanlang…</option>
+              <option>Toshkent shahri</option>
+              <option>Toshkent viloyati</option>
+              <option>Samarqand</option>
+              <option>Buxoro</option>
+              <option>Namangan</option>
+              <option>Andijon</option>
+              <option>Farg'ona</option>
+              <option>Qashqadaryo</option>
+              <option>Surxondaryo</option>
+              <option>Navoiy</option>
+              <option>Jizzax</option>
+              <option>Sirdaryo</option>
+              <option>Xorazm</option>
+              <option>Qoraqalpog'iston</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">To'liq manzil</label>
+            <textarea name="address" class="form-control" rows="3"
+                      placeholder="Ko'cha, uy raqami, kvartira…" required>{{ request.POST.address }}</textarea>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-6">
+              <label class="form-label">Ism</label>
+              <input type="text" class="form-control" value="{{ user.get_full_name }}" readonly />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Telefon</label>
+              <input type="tel" name="phone" class="form-control"
+                     value="{{ user.phone }}" placeholder="+998 90 000 00 00" />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <h6 class="my-3">To'lov usuli</h6>
+
+          <div class="d-flex flex-column gap-2 mb-4">
+            {% for method, label, icon in payment_methods %}
+            <label class="d-flex align-items-center gap-3 p-3"
+                   style="border:1.5px solid var(--c-border);border-radius:var(--radius-md);cursor:pointer;transition:border-color .2s;"
+                   id="pm_{{ method }}">
+              <input type="radio" name="payment" value="{{ method }}"
+                     {% if forloop.first %}checked{% endif %}
+                     onchange="document.querySelectorAll('[id^=pm_]').forEach(el=>el.style.borderColor='var(--c-border)');this.closest('label').style.borderColor='var(--c-accent)'" />
+              <i class="bi {{ icon }}" style="font-size:1.3rem;color:var(--c-accent);"></i>
+              <span style="font-weight:500;font-size:.9rem;">{{ label }}</span>
+            </label>
+            {% empty %}
+            <label class="d-flex align-items-center gap-3 p-3"
+                   style="border:1.5px solid var(--c-accent);border-radius:var(--radius-md);cursor:pointer;">
+              <input type="radio" name="payment" value="cash" checked />
+              <i class="bi bi-cash-coin" style="font-size:1.3rem;color:var(--c-accent);"></i>
+              <span style="font-weight:500;font-size:.9rem;">Naqd pul (yetkazib berganda)</span>
+            </label>
+            <label class="d-flex align-items-center gap-3 p-3"
+                   style="border:1.5px solid var(--c-border);border-radius:var(--radius-md);cursor:pointer;">
+              <input type="radio" name="payment" value="card" />
+              <i class="bi bi-credit-card" style="font-size:1.3rem;color:var(--c-accent);"></i>
+              <span style="font-weight:500;font-size:.9rem;">Plastik karta</span>
+            </label>
+            {% endfor %}
+          </div>
+
+          <button type="submit" class="btn btn-danger-custom w-100 py-2" id="orderBtn" style="font-size:1rem;">
+            <span id="orderText"><i class="bi bi-bag-check me-2"></i>Buyurtmani tasdiqlash</span>
+            <span id="orderSpinner" class="spinner-sm ms-2" style="display:none;"></span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Order summary -->
+    <div class="col-lg-5">
+      <div class="card-custom p-4">
+        <h5 class="mb-3">Buyurtma tafsiloti</h5>
+
+        {% for item in cart.items.all %}
+        <div class="order-item-row">
+          <div class="order-item-img">
+            {% if item.product.image %}
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" />
+            {% else %}
+              <i class="bi bi-image" style="color:var(--c-muted);"></i>
+            {% endif %}
+          </div>
+          <div class="flex-grow-1">
+            <div style="font-weight:600;">{{ item.product.name|truncatechars:30 }}</div>
+            <div style="color:var(--c-muted);">× {{ item.quantity }}</div>
+          </div>
+          <div style="font-weight:700;white-space:nowrap;">{{ item.get_subtotal|floatformat:0 }} so'm</div>
+        </div>
+        {% endfor %}
+
+        <div class="mt-3 pt-1">
+          <div class="summary-row d-flex justify-content-between mb-2" style="font-size:.9rem;color:var(--c-muted);">
+            <span>Mahsulotlar</span>
+            <span>{{ cart.get_total|floatformat:0 }} so'm</span>
+          </div>
+          <div class="summary-row d-flex justify-content-between mb-2" style="font-size:.9rem;color:var(--c-muted);">
+            <span>Yetkazib berish</span>
+            <span style="color:var(--c-success);font-weight:600;">Bepul</span>
+          </div>
+          <div class="d-flex justify-content-between pt-3 mt-1" style="border-top:1px solid var(--c-border);font-size:1.1rem;font-weight:800;font-family:var(--font-display);">
+            <span>Jami</span>
+            <span style="color:var(--c-accent2);">{{ cart.get_total|floatformat:0 }} so'm</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 p-3 d-flex flex-column gap-2" style="background:var(--c-bg);border-radius:var(--radius-md);border:1px solid var(--c-border);">
+        <div class="d-flex align-items-center gap-2" style="font-size:.8rem;color:var(--c-muted);">
+          <i class="bi bi-shield-check text-success"></i> 100% xavfsiz xarid
+        </div>
+        <div class="d-flex align-items-center gap-2" style="font-size:.8rem;color:var(--c-muted);">
+          <i class="bi bi-truck"></i> 1-3 kun ichida yetkazib beriladi
+        </div>
+        <div class="d-flex align-items-center gap-2" style="font-size:.8rem;color:var(--c-muted);">
+          <i class="bi bi-arrow-counterclockwise"></i> 14 kun qaytarish imkoniyati
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('orderForm').addEventListener('submit', function() {
+    document.getElementById('orderText').style.display = 'none';
+    document.getElementById('orderSpinner').style.display = 'inline-block';
+    document.getElementById('orderBtn').disabled = true;
+  });
+
+  // Highlight selected payment on load
+  document.querySelector('input[name="payment"]:checked')?.closest('label')
+    ?.style.setProperty('border-color','var(--c-accent)');
+</script>
+{% endblock %}

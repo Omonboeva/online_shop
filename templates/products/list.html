@@ -1,0 +1,400 @@
+{% extends 'base.html' %}
+{% block title %}Mahsulotlar — ShopUz{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, var(--c-accent) 0%, #2d2d50 60%, #1a1a2e 100%);
+    color: #fff;
+    padding: 5rem 0 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content:'';
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(230,57,70,.25) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 100px;
+    padding: .3rem .9rem;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: .75rem; color:#fff; }
+  .hero p  { color: rgba(255,255,255,.7); font-size: 1.05rem; max-width: 520px; }
+
+  /* ── Filters ── */
+  .filter-bar {
+    background: var(--c-surface);
+    border-bottom: 1px solid var(--c-border);
+    padding: 1rem 0;
+    position: sticky;
+    top: var(--navbar-h);
+    z-index: 100;
+  }
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .35rem .85rem;
+    border-radius: 100px;
+    border: 1.5px solid var(--c-border);
+    font-size: .8rem;
+    font-weight: 500;
+    cursor: pointer;
+    background: transparent;
+    color: var(--c-text);
+    transition: all .15s;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .filter-chip:hover, .filter-chip.active {
+    background: var(--c-accent);
+    border-color: var(--c-accent);
+    color: #fff;
+  }
+  .filter-chip.active-cat {
+    background: var(--c-accent2);
+    border-color: var(--c-accent2);
+    color: #fff;
+  }
+
+  /* ── Product card ── */
+  .product-card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: box-shadow .25s, transform .25s;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .product-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+
+  .product-img-wrap {
+    position: relative;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    background: var(--c-bg);
+  }
+  .product-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform .4s ease;
+  }
+  .product-card:hover .product-img-wrap img { transform: scale(1.06); }
+
+  .product-img-placeholder {
+    width:100%;height:100%;
+    display:flex; align-items:center; justify-content:center;
+    color: var(--c-muted); font-size: 3rem;
+  }
+
+  .product-overlay {
+    position: absolute; top: .75rem; right: .75rem;
+    display: flex; flex-direction: column; gap: .4rem;
+    opacity: 0; transform: translateX(8px);
+    transition: opacity .25s, transform .25s;
+  }
+  .product-card:hover .product-overlay { opacity: 1; transform: translateX(0); }
+
+  .overlay-btn {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-md);
+    background: rgba(255,255,255,.95);
+    backdrop-filter: blur(8px);
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: var(--c-text);
+    font-size: .95rem;
+    transition: background .15s, color .15s;
+    text-decoration: none;
+  }
+  .overlay-btn:hover { background: var(--c-accent2); color: #fff; }
+  .overlay-btn.liked  { color: var(--c-accent2); }
+
+  .category-pill {
+    position: absolute; top: .75rem; left: .75rem;
+    background: rgba(255,255,255,.9);
+    backdrop-filter: blur(8px);
+    border-radius: 100px;
+    font-size: .7rem;
+    font-weight: 600;
+    padding: .2rem .7rem;
+    color: var(--c-text);
+  }
+
+  .product-body {
+    padding: 1rem 1.1rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .product-name {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: .3rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .product-price {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--c-accent);
+    margin-top: auto;
+  }
+  .product-price .currency { font-size: .75rem; font-weight: 500; color: var(--c-muted); }
+
+  .add-cart-btn {
+    width: 100%;
+    background: var(--c-accent);
+    color: #fff;
+    border: none;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    padding: .65rem;
+    font-size: .875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .2s;
+    display: flex; align-items: center; justify-content: center; gap: .4rem;
+  }
+  .add-cart-btn:hover { background: var(--c-accent2); }
+  .add-cart-btn:disabled { background: var(--c-border); color: var(--c-muted); cursor:not-allowed; }
+
+  /* ── Sort ── */
+  .sort-select {
+    border: 1.5px solid var(--c-border);
+    border-radius: var(--radius-md);
+    padding: .4rem .8rem;
+    font-size: .85rem;
+    background: var(--c-surface);
+    cursor: pointer;
+  }
+
+  /* ── Empty ── */
+  .empty-state {
+    text-align: center;
+    padding: 5rem 1rem;
+  }
+  .empty-icon {
+    font-size: 4rem; color: var(--c-muted);
+    margin-bottom: 1rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-tag"><i class="bi bi-lightning-charge-fill"></i> Yangi kolleksiya</div>
+    <h1>Eng yaxshi<br>mahsulotlar</h1>
+    <p>Mingdan ortiq mahsulot — eng yaxshi narxlarda. Tez yetkazib berish kafolati bilan.</p>
+    <div class="d-flex gap-3 mt-4">
+      <div class="text-center">
+        <div style="font-size:1.5rem;font-weight:800;font-family:var(--font-display);">{{ products.paginator.count|default:"0" }}</div>
+        <div style="font-size:.75rem;color:rgba(255,255,255,.6);">Mahsulot</div>
+      </div>
+      <div style="width:1px;background:rgba(255,255,255,.2);"></div>
+      <div class="text-center">
+        <div style="font-size:1.5rem;font-weight:800;font-family:var(--font-display);">{{ categories.count }}</div>
+        <div style="font-size:.75rem;color:rgba(255,255,255,.6);">Kategoriya</div>
+      </div>
+      <div style="width:1px;background:rgba(255,255,255,.2);"></div>
+      <div class="text-center">
+        <div style="font-size:1.5rem;font-weight:800;font-family:var(--font-display);">24/7</div>
+        <div style="font-size:.75rem;color:rgba(255,255,255,.6);">Qo'llab-quvvatlash</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <div class="container">
+    <div class="d-flex align-items-center gap-2 overflow-auto pb-1" style="scrollbar-width:none;">
+      <form method="GET" class="d-flex align-items-center gap-2 flex-shrink-0">
+        <!-- Price filters -->
+        <input type="number" name="min_price" class="form-control" placeholder="Min" style="width:90px;font-size:.8rem;" value="{{ request.GET.min_price }}">
+        <span style="font-size:.8rem;color:var(--c-muted);">—</span>
+        <input type="number" name="max_price" class="form-control" placeholder="Max" style="width:90px;font-size:.8rem;" value="{{ request.GET.max_price }}">
+        {% if request.GET.search %}<input type="hidden" name="search" value="{{ request.GET.search }}">{% endif %}
+        {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
+        <button type="submit" class="filter-chip">
+          <i class="bi bi-funnel"></i> Filter
+        </button>
+      </form>
+
+      <div style="width:1px;height:24px;background:var(--c-border);flex-shrink:0;"></div>
+
+      <a href="{% url 'product-list' %}" class="filter-chip {% if not request.GET.category %}active{% endif %}">
+        Hammasi
+      </a>
+      {% for cat in categories %}
+      <a href="?category={{ cat.slug }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}"
+         class="filter-chip {% if request.GET.category == cat.slug %}active-cat{% endif %}">
+        {{ cat.name }}
+      </a>
+      {% endfor %}
+
+      {% if request.GET.min_price or request.GET.max_price or request.GET.category or request.GET.search %}
+      <a href="{% url 'product-list' %}" class="filter-chip ms-auto flex-shrink-0" style="color:var(--c-accent2);border-color:var(--c-accent2);">
+        <i class="bi bi-x"></i> Tozalash
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Products Grid -->
+<div class="container py-4">
+
+  <!-- Result info + sort -->
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <span class="section-label">Natijalar</span>
+      <span class="ms-2" style="font-size:.875rem;color:var(--c-muted);">
+        {{ products.paginator.count }} ta mahsulot
+        {% if request.GET.search %}— "<strong>{{ request.GET.search }}</strong>"{% endif %}
+      </span>
+    </div>
+    <form method="GET" class="d-flex align-items-center gap-2">
+      {% if request.GET.search %}<input type="hidden" name="search" value="{{ request.GET.search }}">{% endif %}
+      {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
+      <select name="sort" class="sort-select" onchange="this.form.submit()">
+        <option value="">Saralash</option>
+        <option value="price_asc"  {% if request.GET.sort == 'price_asc' %}selected{% endif %}>Narx: Arzon</option>
+        <option value="price_desc" {% if request.GET.sort == 'price_desc'%}selected{% endif %}>Narx: Qimmat</option>
+        <option value="newest"     {% if request.GET.sort == 'newest'    %}selected{% endif %}>Yangi</option>
+      </select>
+    </form>
+  </div>
+
+  {% if products %}
+  <div class="row g-3">
+    {% for product in products %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="product-card card-custom">
+        <div class="product-img-wrap">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" />
+          {% else %}
+            <div class="product-img-placeholder">
+              <i class="bi bi-image"></i>
+            </div>
+          {% endif %}
+
+          {% if product.category %}
+          <span class="category-pill">{{ product.category.name }}</span>
+          {% endif %}
+
+          <div class="product-overlay">
+            {% if user.is_authenticated %}
+            <form method="POST" action="{% url 'product-like' product.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="overlay-btn {% if product.is_liked %}liked{% endif %}"
+                      title="{% if product.is_liked %}Like olib tashlash{% else %}Like bosish{% endif %}">
+                <i class="bi bi-heart{% if product.is_liked %}-fill{% endif %}"></i>
+              </button>
+            </form>
+            {% endif %}
+            <a href="{% url 'product-detail' product.pk %}" class="overlay-btn" title="Batafsil">
+              <i class="bi bi-eye"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="product-body">
+          <a href="{% url 'product-detail' product.pk %}" class="product-name">{{ product.name }}</a>
+          <div class="d-flex align-items-center gap-2 my-2">
+            <div class="star-rating" style="font-size:.8rem;">
+              <i class="bi bi-star-fill"></i>
+            </div>
+            <span style="font-size:.8rem;color:var(--c-muted);">
+              {{ product.likes_count }} like · {{ product.comments_count }} sharh
+            </span>
+          </div>
+          <div class="product-price">
+            {{ product.price|floatformat:0 }} <span class="currency">so'm</span>
+          </div>
+        </div>
+
+        {% if user.is_authenticated %}
+        <form method="POST" action="{% url 'cart-add' %}">
+          {% csrf_token %}
+          <input type="hidden" name="product" value="{{ product.pk }}" />
+          <input type="hidden" name="quantity" value="1" />
+          <button type="submit" class="add-cart-btn"
+                  {% if product.stock == 0 %}disabled{% endif %}>
+            {% if product.stock == 0 %}
+              <i class="bi bi-x-circle"></i> Tugagan
+            {% else %}
+              <i class="bi bi-bag-plus"></i> Savatga
+            {% endif %}
+          </button>
+        </form>
+        {% else %}
+        <a href="{% url 'login' %}?next={{ request.path }}" class="add-cart-btn" style="text-decoration:none;">
+          <i class="bi bi-bag-plus"></i> Savatga
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if products.has_other_pages %}
+  <nav class="d-flex justify-content-center mt-5" aria-label="Sahifalar">
+    <ul class="pagination gap-1" style="list-style:none;padding:0;margin:0;display:flex;align-items:center;">
+      {% if products.has_previous %}
+      <li>
+        <a href="?page={{ products.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+           class="filter-chip"><i class="bi bi-chevron-left"></i></a>
+      </li>
+      {% endif %}
+
+      {% for num in products.paginator.page_range %}
+        {% if products.number == num %}
+        <li><span class="filter-chip active">{{ num }}</span></li>
+        {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+        <li>
+          <a href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+             class="filter-chip">{{ num }}</a>
+        </li>
+        {% endif %}
+      {% endfor %}
+
+      {% if products.has_next %}
+      <li>
+        <a href="?page={{ products.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+           class="filter-chip"><i class="bi bi-chevron-right"></i></a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-search"></i></div>
+    <h4>Mahsulot topilmadi</h4>
+    <p class="text-muted-custom">Filter yoki qidiruvni o'zgartiring</p>
+    <a href="{% url 'product-list' %}" class="btn btn-outline-custom mt-2">Hammasini ko'rish</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
