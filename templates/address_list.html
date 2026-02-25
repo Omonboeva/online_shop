@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Manzillarim{% endblock %}
+
+{% block extra_css %}
+<style>
+    .addresses-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.2rem;
+    }
+    .address-card {
+        background: var(--surface);
+        border: 2px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.4rem;
+        position: relative;
+        transition: all 0.2s;
+    }
+    .address-card:hover { border-color: var(--accent); }
+    .address-card.default { border-color: var(--accent); }
+    .default-badge {
+        position: absolute; top: 1rem; right: 1rem;
+        background: var(--accent);
+        color: white; font-size: 0.7rem;
+        padding: 3px 10px; border-radius: 20px; font-weight: 700;
+    }
+    .address-icon {
+        width: 48px; height: 48px; border-radius: 12px;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.4rem; margin-bottom: 1rem;
+    }
+    .address-title { font-weight: 800; font-size: 1.1rem; margin-bottom: 0.2rem; }
+    .address-name { font-weight: 600; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
+    .address-detail { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; }
+    .address-detail i { width: 16px; color: var(--accent); }
+    .address-actions { display:flex; gap:0.5rem; margin-top:1.2rem; flex-wrap:wrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📍 <span>Manzillarim</span></h1>
+    <a href="{% url 'address-create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Yangi manzil
+    </a>
+</div>
+
+{% if addresses %}
+<div class="addresses-grid">
+    {% for addr in addresses %}
+    <div class="address-card {% if addr.is_default %}default{% endif %}">
+        {% if addr.is_default %}
+        <span class="default-badge">✓ Asosiy</span>
+        {% endif %}
+
+        <div class="address-icon">
+            {% if 'Uy' in addr.title %}🏠
+            {% elif 'Ish' in addr.title %}🏢
+            {% else %}📍{% endif %}
+        </div>
+
+        <div class="address-title">{{ addr.title }}</div>
+        <div class="address-name">{{ addr.full_name }}</div>
+
+        <div class="address-detail">
+            <div><i class="fas fa-phone"></i> {{ addr.phone }}</div>
+            <div><i class="fas fa-city"></i> {{ addr.city }}{% if addr.district %}, {{ addr.district }}{% endif %}</div>
+            <div><i class="fas fa-map-marker-alt"></i> {{ addr.street }}</div>
+            {% if addr.zip_code %}
+            <div><i class="fas fa-mail-bulk"></i> {{ addr.zip_code }}</div>
+            {% endif %}
+        </div>
+
+        <div class="address-actions">
+            <a href="{% url 'address-edit' addr.pk %}" class="btn btn-outline btn-sm">
+                <i class="fas fa-edit"></i> Tahrirlash
+            </a>
+            {% if not addr.is_default %}
+            <form action="{% url 'address-default' addr.pk %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm" style="background:rgba(108,99,255,0.1); color:var(--accent);">
+                    <i class="fas fa-check"></i> Asosiy qilish
+                </button>
+            </form>
+            <form action="{% url 'address-delete' addr.pk %}" method="post" onsubmit="return confirm('O\'chirilsinmi?')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm" style="background:rgba(255,71,87,0.1); color:var(--danger);">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-map-marker-alt"></i>
+    <h3>Manzil yo'q</h3>
+    <p>Buyurtma berish uchun manzil qo'shing</p>
+    <a href="{% url 'address-create' %}" class="btn btn-primary" style="margin-top:1.5rem">
+        <i class="fas fa-plus"></i> Manzil qo'shish
+    </a>
+</div>
+{% endif %}
+{% endblock %}

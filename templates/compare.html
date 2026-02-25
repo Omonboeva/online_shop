@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% block title %}Mahsulotlarni taqqoslash{% endblock %}
+
+{% block extra_css %}
+<style>
+    .compare-wrapper { overflow-x: auto; }
+    .compare-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        min-width: 700px;
+    }
+    .compare-table td, .compare-table th {
+        padding: 1.1rem 1.3rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+    .compare-table .label-col {
+        background: var(--surface2);
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        width: 160px;
+        position: sticky; left: 0;
+    }
+    .product-col {
+        background: var(--surface);
+        text-align: center;
+        min-width: 220px;
+    }
+    .compare-product-img {
+        width: 100px; height: 100px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: var(--surface2);
+        font-size: 3rem;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 0.8rem;
+    }
+    .compare-product-img img {
+        width: 100%; height: 100%; object-fit: cover; border-radius: 8px;
+    }
+    .compare-name { font-weight: 700; font-size: 1rem; margin-bottom: 0.3rem; }
+    .compare-price { font-size: 1.25rem; font-weight: 800; color: var(--accent2); }
+    .stars { color: var(--warning); font-size: 0.85rem; }
+    .compare-controls {
+        display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+    .tip-box {
+        background: rgba(108,99,255,0.1);
+        border: 1px solid rgba(108,99,255,0.3);
+        border-radius: var(--radius);
+        padding: 1rem 1.5rem;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+    }
+    .val-yes { color: var(--success); font-weight: 700; }
+    .val-no  { color: var(--danger); font-weight: 700; }
+    .header-row td { border-bottom: 2px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">⚖️ <span>Taqqoslash</span></h1>
+        <p style="color:var(--text-muted)">{{ products|length }}/3 mahsulot</p>
+    </div>
+    <div style="display:flex; gap:0.5rem;">
+        {% if can_add_more %}
+        <a href="{% url 'product-list' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Mahsulot qo'shish
+        </a>
+        {% endif %}
+        {% if products %}
+        <form action="{% url 'compare-clear' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-danger">
+                <i class="fas fa-trash"></i> Tozalash
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if products %}
+<div class="tip-box">
+    <i class="fas fa-lightbulb"></i>
+    Maksimum 3 ta mahsulotni taqqoslay olasiz.
+    {% if can_add_more %}Hali {{ 3|add:"-"|add:products|length }} ta joy bor.{% else %}Ro'yxat to'liq.{% endif %}
+</div>
+
+<div class="compare-wrapper">
+<table class="compare-table">
+    <!-- Sarlavha -->
+    <tr class="header-row">
+        <td class="label-col">Mahsulot</td>
+        {% for product in products %}
+        <td class="product-col">
+            <div class="compare-product-img">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}🛍️{% endif %}
+            </div>
+            <div class="compare-name">{{ product.name }}</div>
+            <div class="compare-price">{{ product.price|floatformat:0 }} so'm</div>
+            <div class="stars">
+                {% with avg=product.avg_rating %}
+                {% for i in "12345" %}
+                    {% if forloop.counter <= avg %}<i class="fas fa-star"></i>{% else %}<i class="far fa-star"></i>{% endif %}
+                {% endfor %}
+                {% endwith %}
+                <small style="color:var(--text-muted);">({{ product.review_count }})</small>
+            </div>
+        </td>
+        {% endfor %}
+    </tr>
+
+    <!-- Kategoriya -->
+    <tr>
+        <td class="label-col">Kategoriya</td>
+        {% for product in products %}
+        <td class="product-col">{{ product.category.name|default:"—" }}</td>
+        {% endfor %}
+    </tr>
+
+    <!-- Ombor -->
+    <tr>
+        <td class="label-col">Mavjudligi</td>
+        {% for product in products %}
+        <td class="product-col">
+            {% if product.stock > 0 %}
+                <span class="val-yes"><i class="fas fa-check-circle"></i> Bor ({{ product.stock }})</span>
+            {% else %}
+                <span class="val-no"><i class="fas fa-times-circle"></i> Tugagan</span>
+            {% endif %}
+        </td>
+        {% endfor %}
+    </tr>
+
+    <!-- Tavsif -->
+    <tr>
+        <td class="label-col">Tavsif</td>
+        {% for product in products %}
+        <td class="product-col" style="text-align:left; font-size:0.85rem; color:var(--text-muted);">
+            {{ product.description|truncatechars:120 }}
+        </td>
+        {% endfor %}
+    </tr>
+
+    <!-- Ko'rishlar -->
+
+
+    <!-- Amallar -->
+    <tr>
+        <td class="label-col">Amallar</td>
+        {% for product in products %}
+        <td class="product-col">
+            <div style="display:flex; flex-direction:column; gap:0.4rem; align-items:center;">
+                <a href="{% url 'product-detail' product.pk %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-eye"></i> Ko'rish
+                </a>
+                <form action="{% url 'wishlist-toggle' product.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline btn-sm">
+                        <i class="fas fa-heart"></i> Wishlist
+                    </button>
+                </form>
+                <form action="{% url 'compare-remove' product.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm" style="background:var(--surface2); color:var(--text-muted);">
+                        <i class="fas fa-times"></i> Olib tashlash
+                    </button>
+                </form>
+            </div>
+        </td>
+        {% endfor %}
+    </tr>
+</table>
+</div>
+
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-balance-scale"></i>
+    <h3>Taqqoslash uchun mahsulot qo'shing</h3>
+    <p>Mahsulotlar sahifasidan "Taqqoslash" tugmasini bosing</p>
+    <a href="{% url 'product-list' %}" class="btn btn-primary" style="margin-top:1.5rem">
+        <i class="fas fa-shopping-bag"></i> Mahsulotlarga o'tish
+    </a>
+</div>
+{% endif %}
+{% endblock %}

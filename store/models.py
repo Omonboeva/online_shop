@@ -137,3 +137,225 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.quantity}x {self.product_name}"
+
+
+
+from django.db import models
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+import uuid
+
+User = get_user_model()
+
+
+# ════════════════════════════════════════
+# 1. WISHLIST — Sevimlilar ro'yxati
+# ════════════════════════════════════════
+class Wishlist(models.Model):
+    user    = models.ForeignKey(User, on_delete=models.CASCADE, related_name='wishlist_items')
+    product = models.ForeignKey('Product', on_delete=models.CASCADE, related_name='wishlisted_by')
+    added_at = models.DateTimeField(auto_now_add=True)
+    note    = models.CharField(max_length=200, blank=True)  # foydalanuvchi izohi
+
+    class Meta:
+        unique_together = ('user', 'product')
+        ordering = ['-added_at']
+
+    def __str__(self):
+        return f"{self.user.username} → {self.product.name}"
+
+
+# ════════════════════════════════════════
+# 2. MAHSULOT TAQQOSLASH
+# ════════════════════════════════════════
+class CompareList(models.Model):
+    user     = models.OneToOneField(User, on_delete=models.CASCADE, related_name='compare_list')
+    products = models.ManyToManyField('Product', blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user.username} compare list"
+
+    def count(self):
+        return self.products.count()
+
+
+# ════════════════════════════════════════
+# 3. MAHSULOT SAVOL/JAVOB (Q&A)
+# ════════════════════════════════════════
+class ProductQuestion(models.Model):
+    product    = models.ForeignKey('Product', on_delete=models.CASCADE, related_name='questions')
+    user       = models.ForeignKey(User, on_delete=models.CASCADE, related_name='questions')
+    text       = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_active  = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Savol: {self.text[:50]}"
+
+
+class ProductAnswer(models.Model):
+    question   = models.ForeignKey(ProductQuestion, on_delete=models.CASCADE, related_name='answers')
+    user       = models.ForeignKey(User, on_delete=models.CASCADE, related_name='answers')
+    text       = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_staff_answer = models.BooleanField(default=False)  # Admin javobi
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"Javob: {self.text[:50]}"
+
+
+# ════════════════════════════════════════
+# 4. MAHSULOT KO'RISHLAR SONI
+# ════════════════════════════════════════
+# Product modeliga qo'shing:
+# views_count = models.PositiveIntegerField(default=0)
+
+
+# ════════════════════════════════════════
+# 5. KUPON / PROMO KOD
+# ════════════════════════════════════════
+class Coupon(models.Model):
+    DISCOUNT_TYPE = [
+        ('percent', 'Foiz (%)'),
+        ('fixed',   'Belgilangan summa'),
+    ]
+    code          = models.CharField(max_length=50, unique=True)
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPE, default='percent')
+    discount_value = models.DecimalField(max_digits=10, decimal_places=2)
+    min_order_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    max_uses      = models.PositiveIntegerField(default=100)
+    used_count    = models.PositiveIntegerField(default=0)
+    is_active     = models.BooleanField(default=True)
+    valid_from    = models.DateTimeField(default=timezone.now)
+    valid_until   = models.DateTimeField(null=True, blank=True)
+    created_at    = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.code} ({self.discount_value}{'%' if self.discount_type == 'percent' else " so'm"})"
+
+    def is_valid(self):
+        now = timezone.now()
+        if not self.is_active:
+            return False, "Kupon faol emas"
+        if self.used_count >= self.max_uses:
+            return False, "Kupon limiti tugagan"
+        if self.valid_until and now > self.valid_until:
+            return False, "Kupon muddati tugagan"
+        if now < self.valid_from:
+            return False, "Kupon hali faol emas"
+        return True, "OK"
+
+    def calculate_discount(self, total):
+        valid, _ = self.is_valid()
+        if not valid:
+            return 0
+        if self.discount_type == 'percent':
+            return round(total * self.discount_value / 100, 2)
+        return min(self.discount_value, total)
+
+
+# ════════════════════════════════════════
+# 6. BUYURTMA QAYTARISH (REFUND)
+# ════════════════════════════════════════
+class RefundRequest(models.Model):
+    STATUS_CHOICES = [
+        ('pending',   'Kutilmoqda'),
+        ('approved',  'Qabul qilindi'),
+        ('rejected',  'Rad etildi'),
+        ('completed', 'Bajarildi'),
+    ]
+    order      = models.ForeignKey('Order', on_delete=models.CASCADE, related_name='refund_requests')
+    user       = models.ForeignKey(User, on_delete=models.CASCADE, related_name='refund_requests')
+    reason     = models.TextField()
+    status     = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    admin_note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Refund #{self.id} — Buyurtma #{self.order.id}"
+
+
+# ════════════════════════════════════════
+# 7. YETKAZIB BERISH MANZILLARI
+# ════════════════════════════════════════
+class DeliveryAddress(models.Model):
+    user        = models.ForeignKey(User, on_delete=models.CASCADE, related_name='addresses')
+    title       = models.CharField(max_length=100)      # "Uy", "Ish joyi"
+    full_name   = models.CharField(max_length=150)
+    phone       = models.CharField(max_length=20)
+    city        = models.CharField(max_length=100)
+    district    = models.CharField(max_length=100, blank=True)
+    street      = models.CharField(max_length=200)
+    zip_code    = models.CharField(max_length=20, blank=True)
+    is_default  = models.BooleanField(default=False)
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-is_default', '-created_at']
+
+    def __str__(self):
+        return f"{self.user.username} — {self.title}: {self.city}"
+
+    def save(self, *args, **kwargs):
+        if self.is_default:
+            DeliveryAddress.objects.filter(user=self.user, is_default=True).update(is_default=False)
+        super().save(*args, **kwargs)
+
+    def full_address(self):
+        parts = [self.city]
+        if self.district:
+            parts.append(self.district)
+        parts.append(self.street)
+        return ', '.join(parts)
+
+
+# ════════════════════════════════════════
+# 8. EMAIL TASDIQLASH TOKENI
+# ════════════════════════════════════════
+class EmailVerificationToken(models.Model):
+    user       = models.OneToOneField(User, on_delete=models.CASCADE, related_name='email_token')
+    token      = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def is_expired(self):
+        return (timezone.now() - self.created_at).total_seconds() > 86400  # 24 soat
+
+    def __str__(self):
+        return f"{self.user.username} token"
+
+
+# ════════════════════════════════════════
+# 9. FAOLLIK TARIXI (Activity Log)
+# ════════════════════════════════════════
+class ActivityLog(models.Model):
+    ACTION_TYPES = [
+        ('login',        '🔑 Tizimga kirdi'),
+        ('logout',       '🚪 Chiqdi'),
+        ('register',     '📝 Ro\'yxatdan o\'tdi'),
+        ('order_create', '🛒 Buyurtma berdi'),
+        ('order_cancel', '❌ Buyurtmani bekor qildi'),
+        ('comment',      '💬 Sharh qoldirdi'),
+        ('wishlist_add', '❤️ Wishlistga qo\'shdi'),
+        ('profile_update','👤 Profilni yangiladi'),
+        ('password_change','🔒 Parolni o\'zgartirdi'),
+        ('refund_request','↩️ Qaytarish so\'radi'),
+    ]
+    user       = models.ForeignKey(User, on_delete=models.CASCADE, related_name='activity_logs')
+    action     = models.CharField(max_length=30, choices=ACTION_TYPES)
+    description = models.TextField(blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.user.username} — {self.get_action_display()} — {self.created_at:%d.%m.%Y %H:%M}"

@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}Admin — Qaytarish so'rovlari{% endblock %}
+
+{% block extra_css %}
+<style>
+    .status-tabs { display:flex; gap:0.4rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+    .status-tab {
+        padding: 0.5rem 1.2rem;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .status-tab:hover, .status-tab.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+    }
+    .refund-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        margin-bottom: 1rem;
+        overflow: hidden;
+        transition: border-color 0.2s;
+    }
+    .refund-card:hover { border-color: var(--accent); }
+    .refund-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface2);
+    }
+    .refund-body { padding: 1.5rem; }
+    .refund-reason {
+        background: rgba(255,165,2,0.08);
+        border-left: 3px solid var(--warning);
+        padding: 0.8rem 1rem;
+        border-radius: 0 8px 8px 0;
+        font-size: 0.9rem;
+        margin-bottom: 1.2rem;
+        color: var(--text-muted);
+    }
+    .update-form { display:flex; gap:0.5rem; flex-wrap:wrap; align-items:flex-end; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">↩️ <span>Qaytarish so'rovlari</span></h1>
+    <span class="badge badge-warning">{{ refunds|length }} ta</span>
+</div>
+
+<!-- Status filtri -->
+<div class="status-tabs">
+    <a href="{% url 'admin-refunds' %}" class="status-tab {% if not current_status %}active{% endif %}">Barchasi</a>
+    <a href="?status=pending"   class="status-tab {% if current_status == 'pending'   %}active{% endif %}">⏳ Kutilmoqda</a>
+    <a href="?status=approved"  class="status-tab {% if current_status == 'approved'  %}active{% endif %}">✅ Qabul qilindi</a>
+    <a href="?status=rejected"  class="status-tab {% if current_status == 'rejected'  %}active{% endif %}">❌ Rad etildi</a>
+    <a href="?status=completed" class="status-tab {% if current_status == 'completed' %}active{% endif %}">🎉 Bajarildi</a>
+</div>
+
+{% for refund in refunds %}
+<div class="refund-card">
+    <div class="refund-header">
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <span style="font-weight:800; font-size:1.1rem;">#{{ refund.pk }}</span>
+            <div>
+                <div style="font-weight:600;">{{ refund.user.get_full_name|default:refund.user.username }}</div>
+                <div style="font-size:0.8rem; color:var(--text-muted);">{{ refund.created_at|date:"d.m.Y H:i" }}</div>
+            </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <a href="{% url 'order-detail' refund.order.pk %}" style="font-size:0.85rem; color:var(--accent);">
+                Buyurtma #{{ refund.order.pk }} →
+            </a>
+            <span style="font-weight:800; color:var(--accent2);">
+                {{ refund.order.total_price|floatformat:0 }} so'm
+            </span>
+            {% if refund.status == 'pending' %}
+                <span class="badge badge-warning">⏳ Kutilmoqda</span>
+            {% elif refund.status == 'approved' %}
+                <span class="badge badge-success">✅ Qabul</span>
+            {% elif refund.status == 'rejected' %}
+                <span class="badge badge-danger">❌ Rad</span>
+            {% else %}
+                <span class="badge badge-primary">🎉 Bajarildi</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="refund-body">
+        <p style="font-size:0.82rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; font-weight:700; margin-bottom:0.5rem;">Sabab</p>
+        <div class="refund-reason">{{ refund.reason }}</div>
+
+        {% if refund.admin_note %}
+        <p style="font-size:0.82rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; font-weight:700; margin-bottom:0.5rem;">Admin izohi</p>
+        <div style="background:rgba(108,99,255,0.08); border-left:3px solid var(--accent); padding:0.8rem 1rem; border-radius:0 8px 8px 0; font-size:0.9rem; margin-bottom:1.2rem; color:var(--text-muted);">
+            {{ refund.admin_note }}
+        </div>
+        {% endif %}
+
+        <form action="{% url 'admin-refund-update' refund.pk %}" method="post" class="update-form">
+            {% csrf_token %}
+            <div style="flex:1; min-width:200px;">
+                <label class="form-label">Izoh</label>
+                <input type="text" name="admin_note" class="form-control" placeholder="Admin izohi..." value="{{ refund.admin_note }}">
+            </div>
+            <div>
+                <label class="form-label">Status</label>
+                <select name="status" class="form-control" style="width:auto;">
+                    <option value="pending"   {% if refund.status == 'pending'   %}selected{% endif %}>⏳ Kutilmoqda</option>
+                    <option value="approved"  {% if refund.status == 'approved'  %}selected{% endif %}>✅ Qabul qilindi</option>
+                    <option value="rejected"  {% if refund.status == 'rejected'  %}selected{% endif %}>❌ Rad etildi</option>
+                    <option value="completed" {% if refund.status == 'completed' %}selected{% endif %}>🎉 Bajarildi</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Saqlash
+            </button>
+        </form>
+    </div>
+</div>
+{% empty %}
+<div class="empty-state">
+    <i class="fas fa-clipboard-check"></i>
+    <h3>Qaytarish so'rovlari yo'q</h3>
+    <p>Hozircha hech qanday so'rov kelib tushmagan</p>
+</div>
+{% endfor %}
+{% endblock %}

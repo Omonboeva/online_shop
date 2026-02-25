@@ -3,8 +3,9 @@
 
 {% block content %}
 <div class="container py-5">
+
   <div class="page-header">
-    <div class="d-flex align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
       <a href="{% url 'order-list' %}" class="btn btn-ghost p-1">
         <i class="bi bi-arrow-left fs-5"></i>
       </a>
@@ -24,13 +25,19 @@
   </div>
 
   <div class="row g-4">
-    <!-- Items -->
+
+    <!-- Chap: Mahsulotlar + Manzil -->
     <div class="col-lg-8">
+
+      <!-- Mahsulotlar -->
       <div class="card-custom p-4 mb-4">
         <h5 class="mb-3">Mahsulotlar</h5>
         {% for item in order.items.all %}
-        <div class="d-flex align-items-center gap-3 py-3" style="border-bottom:1px solid var(--c-border);">
-          <div style="width:56px;height:56px;border-radius:var(--radius-md);background:var(--c-bg);border:1px solid var(--c-border);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <div class="d-flex align-items-center gap-3 py-3"
+             style="border-bottom:1px solid var(--c-border);">
+          <div style="width:56px;height:56px;border-radius:var(--radius-md);background:var(--c-bg);
+                      border:1px solid var(--c-border);overflow:hidden;
+                      display:flex;align-items:center;justify-content:center;flex-shrink:0;">
             {% if item.product and item.product.image %}
               <img src="{{ item.product.image.url }}" style="width:100%;height:100%;object-fit:cover;" />
             {% else %}
@@ -39,9 +46,13 @@
           </div>
           <div class="flex-grow-1">
             <div style="font-weight:600;">{{ item.product_name }}</div>
-            <div style="font-size:.8rem;color:var(--c-muted);">{{ item.price|floatformat:0 }} so'm × {{ item.quantity }}</div>
+            <div style="font-size:.8rem;color:var(--c-muted);">
+              {{ item.price|floatformat:0 }} so'm × {{ item.quantity }}
+            </div>
           </div>
-          <div style="font-weight:700;font-size:1rem;">{{ item.get_subtotal|floatformat:0 }} so'm</div>
+          <div style="font-weight:700;font-size:1rem;white-space:nowrap;">
+            {{ item.get_subtotal|floatformat:0 }} so'm
+          </div>
         </div>
         {% endfor %}
 
@@ -52,66 +63,110 @@
         </div>
       </div>
 
-      <!-- Address -->
+      <!-- Manzil -->
       <div class="card-custom p-4">
-        <h5 class="mb-3"><i class="bi bi-geo-alt me-2 text-accent2"></i>Yetkazib berish manzili</h5>
+        <h5 class="mb-2">
+          <i class="bi bi-geo-alt me-2" style="color:var(--c-accent2);"></i>Yetkazib berish manzili
+        </h5>
         <p style="color:var(--c-muted);margin:0;">{{ order.address }}</p>
       </div>
+
+      <!-- ── QAYTARISH SO'ROVI ── -->
+      {% if order.status == 'delivered' %}
+        {% with order.refund_requests.all as refunds %}
+        {% if refunds %}
+          {% with refunds.first as refund %}
+          <div class="card-custom p-4 mt-4">
+            <h5 class="mb-3">
+              <i class="bi bi-arrow-counterclockwise me-2" style="color:var(--c-accent2);"></i>
+              Qaytarish so'rovi
+            </h5>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge-custom
+                {% if refund.status == 'pending' %}badge-pending
+                {% elif refund.status == 'approved' %}badge-approved
+                {% elif refund.status == 'rejected' %}badge-cancelled
+                {% else %}badge-completed{% endif %}">
+                {% if refund.status == 'pending' %}⏳ Kutilmoqda
+                {% elif refund.status == 'approved' %}✅ Qabul qilindi
+                {% elif refund.status == 'rejected' %}❌ Rad etildi
+                {% else %}🎉 Bajarildi{% endif %}
+              </span>
+              <span style="font-size:.8rem;color:var(--c-muted);">
+                {{ refund.created_at|date:"d.m.Y" }}
+              </span>
+            </div>
+            <p style="font-size:.875rem;color:var(--c-muted);margin:0;">
+              <strong>Sabab:</strong> {{ refund.reason }}
+            </p>
+            {% if refund.admin_note %}
+            <p style="font-size:.875rem;color:var(--c-muted);margin-top:.5rem;">
+              <strong>Admin izohi:</strong> {{ refund.admin_note }}
+            </p>
+            {% endif %}
+          </div>
+          {% endwith %}
+        {% else %}
+          <!-- Qaytarish tugmasi -->
+          <div class="mt-4">
+            <a href="{% url 'refund-request' order.pk %}"
+               class="btn w-100 py-2"
+               style="background:#FFF3CD;color:#856404;font-weight:600;border:1px solid #F0C040;">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>
+              Qaytarish so'rovi yuborish
+            </a>
+          </div>
+        {% endif %}
+        {% endwith %}
+      {% endif %}
+
     </div>
 
-    <!-- Sidebar -->
+    <!-- O'ng: Status + Amallar -->
     <div class="col-lg-4">
+
+      <!-- Status -->
       <div class="card-custom p-4 mb-3">
         <h6 class="mb-3">Buyurtma holati</h6>
         <div class="d-flex flex-column gap-3">
-          {% for step_status, step_label, step_icon, step_active in order.get_status_steps %}
-          <div class="d-flex align-items-center gap-3">
-            <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;
-              background:{% if step_active %}var(--c-accent){% else %}var(--c-bg){% endif %};
-              border:2px solid {% if step_active %}var(--c-accent){% else %}var(--c-border){% endif %};">
-              <i class="bi {{ step_icon }}" style="font-size:.85rem;color:{% if step_active %}#fff{% else %}var(--c-muted){% endif %};"></i>
-            </div>
-            <div>
-              <div style="font-size:.875rem;font-weight:{% if step_active %}600{% else %}400{% endif %};
-                color:{% if step_active %}var(--c-text){% else %}var(--c-muted){% endif %};">{{ step_label }}</div>
-            </div>
-          </div>
-          {% empty %}
-          <!-- Fallback -->
           {% for step in order.STATUS_CHOICES %}
           <div class="d-flex align-items-center gap-3">
-            <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;
-              background:{% if order.status == step.0 %}var(--c-accent){% else %}var(--c-bg){% endif %};
-              border:2px solid {% if order.status == step.0 %}var(--c-accent){% else %}var(--c-border){% endif %};">
-              <i class="bi bi-circle" style="font-size:.85rem;color:{% if order.status == step.0 %}#fff{% else %}var(--c-muted){% endif %};"></i>
+            <div style="width:36px;height:36px;border-radius:50%;
+                        display:flex;align-items:center;justify-content:center;flex-shrink:0;
+                        background:{% if order.status == step.0 %}var(--c-accent){% else %}var(--c-bg){% endif %};
+                        border:2px solid {% if order.status == step.0 %}var(--c-accent){% else %}var(--c-border){% endif %};">
+              <i class="bi bi-circle-fill"
+                 style="font-size:.5rem;color:{% if order.status == step.0 %}#fff{% else %}var(--c-border){% endif %};"></i>
             </div>
-            <div style="font-size:.875rem;font-weight:{% if order.status == step.0 %}600{% else %}400{% endif %};">
+            <div style="font-size:.875rem;
+                        font-weight:{% if order.status == step.0 %}700{% else %}400{% endif %};
+                        color:{% if order.status == step.0 %}var(--c-text){% else %}var(--c-muted){% endif %};">
               {{ step.1 }}
             </div>
           </div>
           {% endfor %}
-          {% endfor %}
         </div>
       </div>
 
-      <!-- Cancel button -->
+      <!-- Bekor qilish tugmasi -->
       {% if order.status == 'pending' or order.status == 'processing' %}
       <form method="POST" action="{% url 'order-cancel' order.pk %}"
             onsubmit="return confirm('Buyurtmani bekor qilishni tasdiqlaysizmi?')">
         {% csrf_token %}
-        <button type="submit" class="btn w-100 py-2"
+        <button type="submit" class="btn w-100 py-2 mb-2"
                 style="background:#FEE2E2;color:var(--c-danger);font-weight:600;">
           <i class="bi bi-x-circle me-1"></i> Buyurtmani bekor qilish
         </button>
       </form>
       {% endif %}
 
-      <!-- Reorder -->
+      <!-- Qayta xarid -->
       {% if order.status == 'delivered' or order.status == 'cancelled' %}
       <a href="{% url 'product-list' %}" class="btn btn-primary w-100 py-2">
-        <i class="bi bi-bag-plus me-1"></i>Qayta xarid qilish
+        <i class="bi bi-bag-plus me-1"></i> Qayta xarid qilish
       </a>
       {% endif %}
+
     </div>
   </div>
 </div>

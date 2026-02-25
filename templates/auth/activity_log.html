@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Faollik tarixi{% endblock %}
+
+{% block extra_css %}
+<style>
+    .activity-timeline { position: relative; }
+    .activity-timeline::before {
+        content: '';
+        position: absolute;
+        left: 23px; top: 0; bottom: 0;
+        width: 2px;
+        background: linear-gradient(to bottom, var(--accent), transparent);
+    }
+    .activity-item {
+        display: flex; gap: 1.2rem;
+        margin-bottom: 1rem;
+        position: relative;
+    }
+    .activity-dot {
+        width: 48px; height: 48px; border-radius: 50%;
+        background: var(--surface2);
+        border: 2px solid var(--border);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.1rem; flex-shrink: 0;
+        z-index: 1;
+    }
+    .activity-dot.login    { border-color: var(--success); background: rgba(46,213,115,0.1); }
+    .activity-dot.logout   { border-color: var(--text-muted); }
+    .activity-dot.order    { border-color: var(--accent); background: rgba(108,99,255,0.1); }
+    .activity-dot.comment  { border-color: var(--warning); background: rgba(255,165,2,0.1); }
+    .activity-dot.wishlist { border-color: var(--accent2); background: rgba(255,101,132,0.1); }
+    .activity-dot.refund   { border-color: var(--danger); background: rgba(255,71,87,0.1); }
+
+    .activity-content {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem 1.2rem;
+        flex: 1;
+        transition: border-color 0.2s;
+    }
+    .activity-content:hover { border-color: var(--accent); }
+    .activity-action { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.2rem; }
+    .activity-meta {
+        display: flex; gap: 1rem;
+        font-size: 0.8rem; color: var(--text-muted);
+    }
+    .filter-bar {
+        display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.5rem;
+    }
+    .filter-chip {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 0.8rem; font-weight: 600;
+        text-decoration: none; transition: all 0.2s;
+    }
+    .filter-chip:hover, .filter-chip.active {
+        background: var(--accent); border-color: var(--accent); color: white;
+    }
+    .stats-row {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.2rem;
+        text-align: center;
+    }
+    .stat-box .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); }
+    .stat-box .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📊 <span>Faollik tarixi</span></h1>
+    <a href="{% url 'profile' %}" class="btn btn-outline">
+        <i class="fas fa-user"></i> Profil
+    </a>
+</div>
+
+<!-- Statistika -->
+<div class="stats-row">
+    <div class="stat-box">
+        <div class="stat-num">{{ logs|length }}</div>
+        <div class="stat-label">Jami amallar</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-num" style="color:var(--success);">
+            {{ logs|length }}
+        </div>
+        <div class="stat-label">So'nggi 50 ta</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-num" style="color:var(--accent2);">
+            {% with logs.0.created_at as last %}
+            {% if last %}{{ last|date:"d.m" }}{% else %}—{% endif %}
+            {% endwith %}
+        </div>
+        <div class="stat-label">Oxirgi faollik</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-num" style="color:var(--warning);">
+            {{ request.user.date_joined|date:"d.m.Y"|slice:":5" }}
+        </div>
+        <div class="stat-label">Ro'yxat sanasi</div>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="filter-bar">
+    <a href="{% url 'activity-log' %}" class="filter-chip {% if not current_action %}active{% endif %}">Barchasi</a>
+    {% for code, label in action_choices %}
+    <a href="?action={{ code }}" class="filter-chip {% if current_action == code %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+<!-- Timeline -->
+<div class="activity-timeline">
+    {% for log in logs %}
+    <div class="activity-item">
+        <div class="activity-dot
+            {% if 'login' in log.action %}login
+            {% elif 'order' in log.action %}order
+            {% elif 'comment' in log.action %}comment
+            {% elif 'wishlist' in log.action %}wishlist
+            {% elif 'refund' in log.action %}refund
+            {% elif 'logout' in log.action %}logout
+            {% endif %}">
+            {% if log.action == 'login' %}🔑
+            {% elif log.action == 'logout' %}🚪
+            {% elif log.action == 'register' %}📝
+            {% elif log.action == 'order_create' %}🛒
+            {% elif log.action == 'order_cancel' %}❌
+            {% elif log.action == 'comment' %}💬
+            {% elif log.action == 'wishlist_add' %}❤️
+            {% elif log.action == 'profile_update' %}👤
+            {% elif log.action == 'password_change' %}🔒
+            {% elif log.action == 'refund_request' %}↩️
+            {% else %}⚡{% endif %}
+        </div>
+        <div class="activity-content">
+            <div class="activity-action">{{ log.get_action_display }}</div>
+            {% if log.description %}
+            <div style="font-size:0.88rem; color:var(--text-muted); margin-top:0.2rem;">{{ log.description }}</div>
+            {% endif %}
+            <div class="activity-meta" style="margin-top:0.5rem;">
+                <span><i class="fas fa-clock"></i> {{ log.created_at|date:"d.m.Y H:i" }}</span>
+                {% if log.ip_address %}
+                <span><i class="fas fa-globe"></i> {{ log.ip_address }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <i class="fas fa-history"></i>
+        <h3>Faollik tarixi bo'sh</h3>
+        <p>Hali hech qanday amal qayd etilmagan</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
