@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} — Mahsulot{% endblock %}
+
+{% block extra_css %}
+<style>
+  .form-section {
+    background: var(--c-surface); border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.25rem;
+  }
+  .form-section-title {
+    font-family: var(--font-display); font-size: .85rem; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--c-muted);
+    margin-bottom: 1.25rem; padding-bottom: .6rem; border-bottom: 1px solid var(--c-border);
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .img-preview {
+    width: 100%; aspect-ratio: 4/3; border-radius: var(--radius-md);
+    border: 2px dashed var(--c-border); display: flex; align-items: center;
+    justify-content: center; overflow: hidden; background: var(--c-bg);
+    cursor: pointer; transition: border-color .2s;
+  }
+  .img-preview:hover { border-color: var(--c-accent); }
+  .img-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .img-placeholder { text-align: center; color: var(--c-muted); }
+  .toggle-switch {
+    display: flex; align-items: center; gap: .75rem; cursor: pointer;
+    padding: .75rem 1rem; border-radius: var(--radius-md);
+    border: 1.5px solid var(--c-border); transition: all .2s;
+  }
+  .toggle-switch:has(input:checked) { border-color: var(--c-success); background: rgba(45,106,79,.06); }
+  .toggle-switch input { display: none; }
+  .toggle-track {
+    width: 44px; height: 24px; border-radius: 100px; background: var(--c-border);
+    position: relative; transition: background .2s; flex-shrink: 0;
+  }
+  .toggle-switch:has(input:checked) .toggle-track { background: var(--c-success); }
+  .toggle-thumb {
+    position: absolute; width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; top: 3px; left: 3px;
+    transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  .toggle-switch:has(input:checked) .toggle-thumb { transform: translateX(20px); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{# ══ RUXSAT TEKSHIRUVI ══ #}
+{% if not user.is_authenticated %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-lock"></i></div>
+    <h3>Kirish talab qilinadi</h3>
+    <a href="{% url 'login' %}" class="btn btn-primary mt-2">Kirish</a>
+  </div>
+
+{% elif user.role == 'user' %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-shield-x"></i></div>
+    <h3>Ruxsat yo'q</h3>
+    <p style="color:var(--c-muted);">Mahsulot qo'shish/tahrirlash faqat <strong>seller</strong> uchun.</p>
+    <a href="{% url 'product-list' %}" class="btn btn-outline-custom mt-2">
+      <i class="bi bi-arrow-left me-1"></i> Mahsulotlarga qaytish
+    </a>
+  </div>
+
+{% else %}
+{# ══ SELLER VA ADMIN UCHUN FORMA ══ #}
+
+<div class="page-header">
+  <div>
+    <h1>
+      {% if action == 'Tahrirlash' %}✏️ Mahsulotni tahrirlash
+      {% else %}➕ Yangi mahsulot qo'shish{% endif %}
+    </h1>
+    <p>
+      {% if user.role == 'admin' or user.is_staff %}
+        <span class="badge-custom" style="background:#FEE2E2;color:#991B1B;">👑 Admin</span>
+        — Barcha maydonlar tahrirlanadi
+      {% else %}
+        <span class="badge-custom" style="background:#D1FAE5;color:#065F46;">🏪 Seller</span>
+        — Barcha maydonlar tahrirlanadi. Holat faqat admin tomonidan o'zgartiriladi.
+      {% endif %}
+    </p>
+  </div>
+  <a href="{% if product %}{% url 'product-detail' product.pk %}{% else %}{% url 'product-list' %}{% endif %}"
+     class="btn btn-outline-custom">
+    <i class="bi bi-arrow-left"></i> Orqaga
+  </a>
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="row g-4">
+
+    <div class="col-lg-8">
+
+      <div class="form-section">
+        <div class="form-section-title"><i class="bi bi-info-circle"></i> Asosiy ma'lumotlar</div>
+
+        <div class="mb-3">
+          <label class="form-label">Mahsulot nomi *</label>
+          <input type="text" name="name" class="form-control"
+                 placeholder="Mahsulot nomini kiriting"
+                 value="{{ product.name|default:'' }}" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Tavsif</label>
+          <textarea name="description" class="form-control" rows="5"
+                    placeholder="Mahsulot haqida batafsil…">{{ product.description|default:'' }}</textarea>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Narxi (so'm) *</label>
+            <input type="number" name="price" class="form-control"
+                   placeholder="0" min="0" step="100"
+                   value="{{ product.price|default:'' }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Ombordagi miqdor</label>
+            <input type="number" name="stock" class="form-control"
+                   placeholder="0" min="0" value="{{ product.stock|default:0 }}">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title"><i class="bi bi-tags"></i> Kategoriya & Holat</div>
+
+        {# ══ KATEGORIYA: seller ham o'zgartira oladi ══ #}
+        <div class="mb-3">
+          <label class="form-label">Kategoriya</label>
+          <select name="category" class="form-control">
+            <option value="">— Kategoriyasiz —</option>
+            {% for cat in categories %}
+            <option value="{{ cat.pk }}"
+              {% if product.category_id == cat.pk %}selected{% endif %}>
+              {{ cat.name }}
+            </option>
+            {% endfor %}
+          </select>
+          <div style="font-size:.75rem;color:var(--c-muted);margin-top:.3rem;">
+            <i class="bi bi-info-circle me-1"></i>
+            Mos kategoriya topilmasa — adminga murojaat qiling.
+          </div>
+        </div>
+
+        {# ══ HOLAT: faqat admin o'zgartiradi ══ #}
+        {% if user.role == 'admin' or user.is_staff %}
+        <label class="toggle-switch w-100">
+          <input type="checkbox" name="is_active"
+                 {% if product.is_active or not product %}checked{% endif %}>
+          <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          <div>
+            <div style="font-weight:600;font-size:.9rem;">Mahsulot aktiv</div>
+            <div style="font-size:.78rem;color:var(--c-muted);">Faol bo'lsa ro'yxatda ko'rinadi</div>
+          </div>
+        </label>
+        {% else %}
+        {# Seller holat ko'ra oladi, lekin o'zgartira olmaydi #}
+        <div style="background:var(--c-bg);border:1px solid var(--c-border);
+                    border-radius:var(--radius-md);padding:.75rem 1rem;
+                    display:flex;align-items:center;gap:.75rem;">
+          <i class="bi bi-info-circle" style="color:var(--c-muted);"></i>
+          <div>
+            <div style="font-weight:600;font-size:.9rem;">
+              Holat:
+              <span style="color:{% if product.is_active %}var(--c-success){% else %}var(--c-danger){% endif %};">
+                {% if product.is_active %}✅ Faol{% else %}🔒 Nofaol{% endif %}
+              </span>
+            </div>
+            <div style="font-size:.78rem;color:var(--c-muted);">Holatni faqat admin o'zgartira oladi</div>
+          </div>
+        </div>
+        {# Seller holatni o'zgartira olmaydi — mavjud qiymatni saqlaymiz #}
+        {% if product.is_active %}<input type="hidden" name="is_active" value="on">{% endif %}
+        {% endif %}
+      </div>
+
+    </div>
+
+    <div class="col-lg-4">
+      <div class="form-section">
+        <div class="form-section-title"><i class="bi bi-image"></i> Mahsulot rasmi</div>
+
+        <div class="img-preview mb-3" id="imgPreview"
+             onclick="document.getElementById('imgInput').click()">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" id="previewImg" alt="Rasm">
+          {% else %}
+            <div class="img-placeholder" id="imgPlaceholder">
+              <i class="bi bi-cloud-upload" style="font-size:2.5rem;display:block;margin-bottom:.5rem;"></i>
+              <div style="font-size:.85rem;">Rasm yuklash uchun bosing</div>
+              <div style="font-size:.75rem;color:var(--c-muted);margin-top:.25rem;">JPG, PNG, WEBP</div>
+            </div>
+            <img id="previewImg" style="display:none;" alt="">
+          {% endif %}
+        </div>
+
+        <input type="file" name="image" id="imgInput" accept="image/*" style="display:none;"
+               onchange="previewImage(this)">
+        <button type="button" class="btn btn-outline-custom w-100 btn-sm"
+                onclick="document.getElementById('imgInput').click()">
+          <i class="bi bi-upload me-1"></i>
+          {% if product.image %}Rasmni almashtirish{% else %}Rasm yuklash{% endif %}
+        </button>
+      </div>
+
+      <div class="form-section">
+        <button type="submit" class="btn btn-success-custom w-100 mb-2">
+          <i class="bi bi-check-circle me-1"></i> {{ action }}
+        </button>
+        {% if product and action == 'Tahrirlash' %}
+        <a href="{% url 'product-delete' product.pk %}"
+           class="btn w-100"
+           style="background:#FEE2E2;color:var(--c-danger);font-weight:600;">
+          <i class="bi bi-trash me-1"></i> O'chirish
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</form>
+
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewImage(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.getElementById('previewImg');
+      const placeholder = document.getElementById('imgPlaceholder');
+      img.src = e.target.result;
+      img.style.display = 'block';
+      if (placeholder) placeholder.style.display = 'none';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+</script>
+{% endblock %}

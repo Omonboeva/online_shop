@@ -3,152 +3,392 @@
 
 {% block extra_css %}
 <style>
-  .profile-avatar {
-    width: 100px; height: 100px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid var(--c-border);
-  }
-  .avatar-placeholder {
-    width: 100px; height: 100px;
-    border-radius: 50%;
-    background: var(--c-accent);
-    color: #fff;
-    font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 700;
-    display: flex; align-items: center; justify-content: center;
-  }
+  .profile-wrap { display: flex; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap; }
+
   .profile-sidebar {
-    background: var(--c-surface);
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius-lg);
-    padding: 2rem;
+    flex: 0 0 250px; max-width: 250px;
+    background: var(--c-surface); border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg); padding: 1.75rem 1.25rem;
     text-align: center;
+    position: sticky; top: calc(var(--navbar-h) + 1.5rem);
+    box-shadow: var(--shadow-sm);
   }
-  .sidebar-nav a {
-    display: flex; align-items: center; gap: .6rem;
-    padding: .6rem .9rem;
-    border-radius: var(--radius-md);
-    color: var(--c-muted);
-    font-size: .875rem;
-    font-weight: 500;
-    text-decoration: none;
+  .avatar-wrap { position: relative; display: inline-block; margin-bottom: 1rem; }
+  .avatar-wrap::after {
+    content: ''; position: absolute; bottom: 4px; right: 4px;
+    width: 13px; height: 13px; border-radius: 50%;
+    background: #22C55E; border: 2.5px solid var(--c-surface);
+  }
+  .profile-avatar { width: 86px; height: 86px; border-radius: 50%; object-fit: cover; border: 3px solid var(--c-border); display: block; }
+  .avatar-placeholder {
+    width: 86px; height: 86px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--c-accent) 0%, #E63946 100%);
+    color: #fff; font-family: var(--font-display); font-size: 2rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto;
+  }
+  .sidebar-role {
+    display: inline-flex; align-items: center; gap: .3rem;
+    background: var(--c-accent-lt); color: var(--c-accent);
+    font-size: .7rem; font-weight: 700; letter-spacing: .05em;
+    padding: .22rem .75rem; border-radius: 999px; margin-bottom: .6rem;
+  }
+  .sidebar-role.staff { background: #FEE2E2; color: var(--c-accent2); }
+  .sidebar-name { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin: 0; }
+  .sidebar-handle { font-size: .77rem; color: var(--c-muted); margin-bottom: .5rem; }
+  .sidebar-balance {
+    display: flex; align-items: center; justify-content: center; gap: .4rem;
+    background: var(--c-bg); border: 1px solid var(--c-border);
+    border-radius: var(--radius-md); padding: .5rem .85rem;
+    font-size: .8rem; margin-bottom: .4rem;
+  }
+  .sidebar-balance strong { color: var(--c-success); }
+  .sidebar-divider { border: none; border-top: 1px solid var(--c-border); margin: .85rem 0; }
+  .sidebar-nav a, .sidebar-nav button {
+    display: flex; align-items: center; gap: .55rem;
+    padding: .6rem .9rem; border-radius: var(--radius-md);
+    color: var(--c-muted); font-size: .85rem; font-weight: 500;
+    text-decoration: none; background: none; border: none; cursor: pointer;
     transition: background .15s, color .15s;
-    margin-bottom: .2rem;
+    margin-bottom: .1rem; width: 100%; text-align: left;
   }
-  .sidebar-nav a:hover, .sidebar-nav a.active {
-    background: var(--c-accent-lt);
-    color: var(--c-accent);
-  }
-  .sidebar-nav a.danger:hover { background: #FEE2E2; color: var(--c-danger); }
+  .sidebar-nav a i, .sidebar-nav button i { font-size: .95rem; }
+  .sidebar-nav a:hover, .sidebar-nav a.active { background: var(--c-accent-lt); color: var(--c-accent); }
+  .sidebar-nav .nav-bank { color: #0891B2; }
+  .sidebar-nav .nav-bank:hover { background: rgba(6,182,212,.08); color: #0891B2; }
+  /* ★ Faoliyat tarixi rang */
+  .sidebar-nav .nav-activity { color: #7C3AED; }
+  .sidebar-nav .nav-activity:hover { background: rgba(124,58,237,.08); color: #7C3AED; }
+  .sidebar-nav .nav-admin { color: var(--c-accent2); }
+  .sidebar-nav .nav-admin:hover { background: #FEE2E2; color: var(--c-accent2); }
+  .sidebar-nav .nav-danger:hover { background: #FEE2E2; color: var(--c-danger); }
+
+  .profile-main { flex: 1; min-width: 0; }
   .profile-panel {
-    background: var(--c-surface);
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius-lg);
-    padding: 2rem;
+    background: var(--c-surface); border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm);
   }
+  .tab-nav { display: flex; gap: .2rem; border-bottom: 2px solid var(--c-border); margin-bottom: 1.75rem; }
+  .tab-btn {
+    background: none; border: none; cursor: pointer;
+    font-family: var(--font-body); font-size: .875rem; font-weight: 600;
+    color: var(--c-muted); padding: .6rem 1.1rem .75rem;
+    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    transition: color .15s, border-color .15s;
+  }
+  .tab-btn:hover { color: var(--c-text); background: var(--c-bg); }
+  .tab-btn.active { color: var(--c-accent); border-bottom-color: var(--c-accent); }
+  .tab-pane { display: none; animation: fadeUp .2s ease; }
+  .tab-pane.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .panel-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; margin-bottom: .2rem; }
+  .panel-sub   { font-size: .82rem; color: var(--c-muted); margin-bottom: 1.5rem; }
+  .section-sep {
+    font-family: var(--font-display); font-size: .68rem; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--c-muted);
+    padding-bottom: .4rem; border-bottom: 1px solid var(--c-border);
+    margin: 1.25rem 0 1rem;
+  }
+  .section-sep:first-child { margin-top: 0; }
+  .fld-hint { font-size: .73rem; color: var(--c-muted); margin-top: .28rem; display: flex; align-items: center; gap: .3rem; }
+  .g-row  { display: flex; flex-wrap: wrap; margin: -7px; }
+  .g-6    { flex: 0 0 50%; max-width: 50%; padding: 7px; }
+  .g-12   { flex: 0 0 100%; max-width: 100%; padding: 7px; }
+  @media (max-width: 576px) { .g-6 { flex: 0 0 100%; max-width: 100%; } }
+  .btn-save {
+    background: var(--c-accent); color: #fff; border: none; border-radius: var(--radius-md);
+    font-family: var(--font-body); font-weight: 600; font-size: .875rem;
+    padding: .68rem 1.8rem; cursor: pointer;
+    transition: background .15s, transform .1s, box-shadow .15s;
+    box-shadow: 0 2px 8px rgba(26,26,46,.2);
+    display: inline-flex; align-items: center; gap: .4rem;
+  }
+  .btn-save:hover { background: #2d2d50; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(26,26,46,.25); }
+
+  /* bank card */
+  .bank-card-wrap { perspective: 1000px; margin-bottom: 1.75rem; }
+  .bank-card {
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 55%, #0F3460 100%);
+    border-radius: 18px; padding: 1.75rem; color: #fff; position: relative; overflow: hidden;
+    box-shadow: 0 12px 40px rgba(15,21,60,.45); transition: transform .35s ease; max-width: 390px;
+  }
+  .bank-card:hover { transform: rotateY(-4deg) rotateX(2deg) scale(1.015); }
+  .bank-card::before {
+    content: ''; position: absolute; top: -55px; right: -55px;
+    width: 190px; height: 190px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,175,55,.18), transparent 70%); pointer-events: none;
+  }
+  .bc-balance { position: absolute; top: 1.75rem; right: 1.75rem; text-align: right; }
+  .bc-balance span   { font-size: .65rem; color: rgba(255,255,255,.5); display: block; }
+  .bc-balance strong { font-size: 1.1rem; color: #fff; font-weight: 700; }
+  .bc-chip {
+    width: 38px; height: 30px;
+    background: linear-gradient(135deg, var(--bank-gold), #C9972A);
+    border-radius: 6px; margin-bottom: 1.1rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,.3); position: relative; z-index: 1;
+  }
+  .bc-logo {
+    font-family: var(--font-display); font-size: .75rem; letter-spacing: .14em;
+    color: var(--bank-gold); text-transform: uppercase; margin-bottom: .9rem;
+    position: relative; z-index: 1; display: flex; align-items: center; gap: .5rem;
+  }
+  .bc-logo::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--bank-gold); box-shadow: 0 0 6px var(--bank-gold); }
+  .bc-number { font-family: 'Courier New', monospace; font-size: 1.15rem; letter-spacing: .2em; margin-bottom: 1.25rem; color: #fff; position: relative; z-index: 1; }
+  .bc-meta { display: flex; justify-content: space-between; position: relative; z-index: 1; }
+  .bc-meta-item span   { font-size: .68rem; color: rgba(255,255,255,.5); display: block; margin-bottom: .12rem; }
+  .bc-meta-item strong { color: #fff; font-size: .85rem; }
+  .no-card-empty { text-align: center; padding: 3rem 1rem; color: var(--c-muted); }
+  .no-card-empty i { font-size: 3rem; opacity: .25; display: block; margin-bottom: .75rem; }
+
+  @media (max-width: 768px) { .profile-sidebar { flex: 0 0 100%; max-width: 100%; position: static; } }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="row g-4">
+<div class="profile-wrap">
 
-    <!-- Sidebar -->
-    <div class="col-lg-3">
-      <div class="profile-sidebar">
-        {% if user.avatar %}
-          <img src="{{ user.avatar.url }}" class="profile-avatar mb-3" alt="{{ user.username }}" />
-        {% else %}
-          <div class="avatar-placeholder mx-auto mb-3">
-            {{ user.username|first|upper }}
-          </div>
-        {% endif %}
-
-        <h5 class="mb-0">{{ user.get_full_name|default:user.username }}</h5>
-        <p class="text-muted-custom" style="font-size:.8rem;">@{{ user.username }}</p>
-
-        <div class="divider"></div>
-
-        <nav class="sidebar-nav text-start">
-          <a href="{% url 'profile' %}" class="active">
-            <i class="bi bi-person-circle"></i> Profil
-          </a>
-          <a href="{% url 'change-password' %}">
-            <i class="bi bi-key"></i> Parol o'zgartirish
-          </a>
-          <a href="{% url 'order-list' %}">
-            <i class="bi bi-receipt"></i> Buyurtmalar
-          </a>
-          <a href="{% url 'recently-viewed' %}">
-            <i class="bi bi-clock-history"></i> Ko'rilganlar
-          </a>
-          <div class="divider"></div>
-          <form method="POST" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-ghost w-100 text-start danger p-2">
-              <i class="bi bi-box-arrow-right me-2"></i>Chiqish
-            </button>
-          </form>
-        </nav>
-      </div>
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="profile-sidebar">
+    <div class="avatar-wrap">
+      {% if user.avatar %}
+        <img src="{{ user.avatar.url }}" class="profile-avatar" alt="{{ user.username }}" />
+      {% else %}
+        <div class="avatar-placeholder">{{ user.username|first|upper }}</div>
+      {% endif %}
     </div>
 
-    <!-- Main panel -->
-    <div class="col-lg-9">
-      <div class="profile-panel">
-        <h4 class="mb-1">Shaxsiy ma'lumotlar</h4>
-        <p class="text-muted-custom mb-4" style="font-size:.875rem;">Profilingizni tahrirlang</p>
+    <div class="sidebar-role {% if user.is_staff %}staff{% endif %}">
+      <i class="bi bi-{% if user.is_staff %}shield-check{% else %}check-circle{% endif %}-fill"></i>
+      {% if user.is_staff %}Admin{% else %}Foydalanuvchi{% endif %}
+    </div>
 
-        {% if messages %}
-          {% for msg in messages %}
-          <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
-          {% endfor %}
-        {% endif %}
+    <h5 class="sidebar-name">{{ user.get_full_name|default:user.username }}</h5>
+    <p class="sidebar-handle">@{{ user.username }}</p>
 
+    {% if user.card %}
+    <div class="sidebar-balance">
+      <i class="bi bi-wallet2" style="color:var(--bank-accent);font-size:.85rem;"></i>
+      <span style="color:var(--c-muted);font-size:.76rem;">Balans:</span>
+      <strong>{{ user.card.balance|floatformat:0 }} UZS</strong>
+    </div>
+    {% endif %}
+
+    <hr class="sidebar-divider">
+
+    <nav class="sidebar-nav text-start">
+      <a href="{% url 'profile' %}" class="active">
+        <i class="bi bi-person-circle"></i> Profil
+      </a>
+      <a href="{% url 'order-list' %}">
+        <i class="bi bi-receipt"></i> Buyurtmalar
+      </a>
+      <a href="{% url 'recently-viewed' %}">
+        <i class="bi bi-clock-history"></i> Ko'rilganlar
+      </a>
+      <a href="{% url 'change-password' %}">
+        <i class="bi bi-key"></i> Parol o'zgartirish
+      </a>
+
+      <!-- ★ FAOLIYAT TARIXI — barcha 3 rolda ko'rinadi ★ -->
+      <a href="{% url 'activity-log' %}" class="nav-activity">
+        <i class="bi bi-activity"></i> Faoliyat tarixi
+      </a>
+
+      <a href="{% url 'user_dashboard' %}" class="nav-bank">
+        <i class="bi bi-credit-card"></i> UzBank
+      </a>
+      {% if user.is_staff %}
+      <a href="{% url 'admin-dashboard' %}" class="nav-admin">
+        <i class="bi bi-speedometer2"></i> Admin panel
+      </a>
+      {% endif %}
+      <hr class="sidebar-divider">
+      <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="nav-danger">
+          <i class="bi bi-box-arrow-right"></i> Chiqish
+        </button>
+      </form>
+    </nav>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="profile-main">
+    <div class="profile-panel">
+
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="personal">
+          <i class="bi bi-person me-1"></i>Shaxsiy
+        </button>
+        <button class="tab-btn" data-tab="security">
+          <i class="bi bi-shield-lock me-1"></i>Xavfsizlik
+        </button>
+      </div>
+
+      <!-- TAB 1: Shaxsiy -->
+      <div class="tab-pane active" id="tab-personal">
+        <p class="panel-title">Shaxsiy ma'lumotlar</p>
+        <p class="panel-sub">Profilingizni tahrirlang va saqlang</p>
         <form method="POST" enctype="multipart/form-data">
           {% csrf_token %}
-          <div class="row g-3">
-            <div class="col-md-6">
+          <div class="section-sep">Asosiy ma'lumotlar</div>
+          <div class="g-row">
+            <div class="g-6">
               <label class="form-label">Ism</label>
-              <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}" placeholder="Ism" />
+              <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}" placeholder="Ismingiz" />
             </div>
-            <div class="col-md-6">
+            <div class="g-6">
               <label class="form-label">Familiya</label>
-              <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}" placeholder="Familiya" />
+              <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}" placeholder="Familiyangiz" />
             </div>
-            <div class="col-md-6">
+            <div class="g-6">
               <label class="form-label">Foydalanuvchi nomi</label>
               <input type="text" class="form-control" value="{{ user.username }}" disabled />
-              <small class="text-muted-custom">O'zgartirish mumkin emas</small>
+              <p class="fld-hint"><i class="bi bi-lock-fill"></i> O'zgartirish mumkin emas</p>
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Email</label>
-              <input type="email" name="email" class="form-control" value="{{ user.email }}" />
+            <div class="g-6">
+              <label class="form-label">Email manzili</label>
+              <input type="email" name="email" class="form-control" value="{{ user.email }}" placeholder="email@example.com" />
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Telefon</label>
+            <div class="g-6">
+              <label class="form-label">Telefon raqami</label>
               <input type="tel" name="phone" class="form-control" value="{{ user.phone }}" placeholder="+998 90 000 00 00" />
             </div>
-            <div class="col-12">
+          </div>
+          <div class="section-sep">Qo'shimcha</div>
+          <div class="g-row">
+            <div class="g-12">
               <label class="form-label">Bio</label>
               <textarea name="bio" class="form-control" rows="3" placeholder="O'zingiz haqingizda…">{{ user.bio }}</textarea>
             </div>
-            <div class="col-12">
-              <label class="form-label">Rasm</label>
+            <div class="g-12">
+              <label class="form-label">Profil rasmi</label>
               <input type="file" name="avatar" class="form-control" accept="image/*" />
+              {% if user.avatar %}
+                <p class="fld-hint"><i class="bi bi-image"></i> Joriy rasm bor — yangi tanlasangiz almashadi</p>
+              {% endif %}
             </div>
-            <div class="col-12 mt-2">
-              <button type="submit" class="btn btn-primary px-4">
-                <i class="bi bi-check2 me-1"></i> Saqlash
+            <div class="g-12" style="margin-top:.35rem;">
+              <button type="submit" class="btn-save">
+                <i class="bi bi-check2"></i> Saqlash
               </button>
             </div>
           </div>
         </form>
       </div>
-    </div>
 
+      <!-- TAB 2: Bank kartasi -->
+      <div class="tab-pane" id="tab-bank">
+        <p class="panel-title">Bank kartasi</p>
+        <p class="panel-sub">UzBank kartangiz holati va ma'lumotlari</p>
+        {% if user.card %}
+          <div class="bank-card-wrap">
+            <div class="bank-card">
+              <div class="bc-balance">
+                <span>Balans</span>
+                <strong>{{ user.card.balance|floatformat:0 }} UZS</strong>
+              </div>
+              <div class="bc-chip"></div>
+              <div class="bc-logo">UzBank</div>
+              <div class="bc-number">{{ user.card.card_number }}</div>
+              <div class="bc-meta">
+                <div class="bc-meta-item">
+                  <span>Karta egasi</span>
+                  <strong>{{ user.get_full_name|default:user.username }}</strong>
+                </div>
+                <div class="bc-meta-item" style="text-align:right;">
+                  <span>Amal muddati</span>
+                  <strong>{{ user.card.expiry|default:"••/••" }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="section-sep" style="margin-top:0;">Karta tafsilotlari</div>
+          <div class="g-row">
+            <div class="g-6">
+              <label class="form-label">Foydalanuvchi nomi</label>
+              <input type="text" class="form-control" value="{{ user.username }}" disabled />
+            </div>
+            <div class="g-6">
+              <label class="form-label">Email manzili</label>
+              <input type="text" class="form-control" value="{{ user.email }}" disabled />
+              <p class="fld-hint"><i class="bi bi-info-circle"></i> "Shaxsiy" tabdan o'zgartiring</p>
+            </div>
+            <div class="g-6">
+              <label class="form-label">Karta raqami</label>
+              <input type="text" class="form-control" value="{{ user.card.card_number }}" disabled />
+              <p class="fld-hint"><i class="bi bi-lock-fill"></i> O'zgartirib bo'lmaydi</p>
+            </div>
+            <div class="g-6">
+              <label class="form-label">Joriy balans</label>
+              <input type="text" class="form-control" value="{{ user.card.balance|floatformat:0 }} UZS" disabled style="color:var(--c-success);font-weight:600;" />
+            </div>
+            <div class="g-6">
+              <label class="form-label">Bank nomi</label>
+              <input type="text" class="form-control" value="UzBank" disabled />
+            </div>
+            <div class="g-6">
+              <label class="form-label">Karta turi</label>
+              <input type="text" class="form-control" value="{{ user.card.card_type|default:'Uzcard' }}" disabled />
+            </div>
+            <div class="g-12" style="margin-top:.35rem;">
+              <a href="{% url 'bank_url' %}" class="btn-save" style="text-decoration:none;">
+                <i class="bi bi-arrow-right-circle"></i> UzBank ga o'tish
+              </a>
+            </div>
+          </div>
+        {% else %}
+          <div class="no-card-empty">
+            <i class="bi bi-credit-card-2-front"></i>
+            <p>Hali bank kartasi bog'lanmagan.</p>
+            <p style="font-size:.8rem;">Administrator orqali karta biriktirishingiz mumkin.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- TAB 3: Xavfsizlik -->
+      <div class="tab-pane" id="tab-security">
+        <p class="panel-title">Xavfsizlik</p>
+        <p class="panel-sub">Parolingizni o'zgartiring</p>
+        <form method="POST" action="{% url 'change-password' %}">
+          {% csrf_token %}
+          <div class="section-sep" style="margin-top:0;">Parol o'zgartirish</div>
+          <div class="g-row">
+            <div class="g-12">
+              <label class="form-label">Joriy parol</label>
+              <input type="password" name="old_password" class="form-control" placeholder="••••••••" />
+            </div>
+            <div class="g-6">
+              <label class="form-label">Yangi parol</label>
+              <input type="password" name="new_password1" class="form-control" placeholder="••••••••" />
+            </div>
+            <div class="g-6">
+              <label class="form-label">Tasdiqlash</label>
+              <input type="password" name="new_password2" class="form-control" placeholder="••••••••" />
+            </div>
+            <div class="g-12" style="margin-top:.35rem;">
+              <button type="submit" class="btn-save">
+                <i class="bi bi-shield-check"></i> Parolni yangilash
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+    </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
 {% endblock %}

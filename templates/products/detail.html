@@ -14,9 +14,8 @@
   .stock-fill { height:100%; border-radius:3px; transition:width .6s ease; }
 
   .qty-control {
-    display:flex; align-items:center;
-    border:1.5px solid var(--c-border); border-radius:var(--radius-md);
-    overflow:hidden; width:fit-content;
+    display:flex; align-items:center; border:1.5px solid var(--c-border);
+    border-radius:var(--radius-md); overflow:hidden; width:fit-content;
   }
   .qty-btn { width:40px; height:42px; border:none; background:none; cursor:pointer; font-size:1.1rem; color:var(--c-text); transition:background .15s; display:flex; align-items:center; justify-content:center; }
   .qty-btn:hover { background:var(--c-bg); }
@@ -35,7 +34,6 @@
   .tab-custom .nav-link { border-radius:var(--radius-md) !important; color:var(--c-muted) !important; font-size:.875rem; font-weight:500; padding:.5rem 1rem !important; }
   .tab-custom .nav-link.active { background:var(--c-accent) !important; color:#fff !important; }
 
-  /* Q&A */
   .qa-item { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--radius-md); margin-bottom:.75rem; overflow:hidden; }
   .qa-q-body { padding:1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start; }
   .qa-avatar { width:34px; height:34px; border-radius:50%; flex-shrink:0; background:var(--c-accent); color:#fff; font-weight:700; font-size:.8rem; display:flex; align-items:center; justify-content:center; }
@@ -44,7 +42,35 @@
   .qa-answer-row { display:flex; gap:.75rem; align-items:flex-start; padding:.45rem 0; border-bottom:1px solid var(--c-border); }
   .qa-answer-row:last-child { border-bottom:none; }
   .qa-staff { font-size:.62rem; font-weight:700; padding:2px 7px; border-radius:20px; background:#D4EDDA; color:#155724; }
+  .qa-seller-badge { font-size:.62rem; font-weight:700; padding:2px 7px; border-radius:20px; background:#D1FAE5; color:#065F46; }
   .answer-form-wrap { display:none; margin-top:.75rem; }
+
+  .admin-actions-bar {
+    background: linear-gradient(135deg, #1A1A2E, #2d2d50);
+    border-radius: var(--radius-md);
+    padding: .75rem 1.25rem;
+    display: flex; align-items: center; gap: .75rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .admin-actions-bar span {
+    font-size: .75rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: rgba(255,255,255,.5);
+  }
+
+  /* Seller actions bar */
+  .seller-actions-bar {
+    background: linear-gradient(135deg, #064E3B, #065F46);
+    border-radius: var(--radius-md);
+    padding: .75rem 1.25rem;
+    display: flex; align-items: center; gap: .75rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .seller-actions-bar span {
+    font-size: .75rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: rgba(255,255,255,.5);
+  }
 </style>
 {% endblock %}
 
@@ -62,6 +88,45 @@
     <span style="color:var(--c-text);">{{ product.name }}</span>
   </nav>
 
+  {# ════ ADMIN: boshqaruv paneli ════ #}
+  {% if user.is_staff or user.role == 'admin' %}
+  <div class="admin-actions-bar">
+    <span>⚙️ Admin boshqaruvi</span>
+    <a href="{% url 'product-edit' product.pk %}" class="btn btn-sm"
+       style="background:rgba(255,255,255,.15);color:#fff;font-size:.8rem;">
+      <i class="bi bi-pencil me-1"></i> Tahrirlash
+    </a>
+    <a href="{% url 'product-delete' product.pk %}" class="btn btn-sm"
+       style="background:rgba(230,57,70,.3);color:#fff;font-size:.8rem;">
+      <i class="bi bi-trash me-1"></i> O'chirish
+    </a>
+    {% if not product.is_active %}
+    <span class="badge-custom badge-cancelled ms-auto">🔒 Nofaol — foydalanuvchilarga ko'rinmaydi</span>
+    {% else %}
+    <span class="badge-custom badge-delivered ms-auto">✅ Faol</span>
+    {% endif %}
+  </div>
+
+  {# ════ SELLER: boshqaruv paneli — faqat o'z mahsulotida ════ #}
+  {% elif user.role == 'seller' and product.seller == user %}
+  <div class="seller-actions-bar">
+    <span>🏪 Seller boshqaruvi</span>
+    <a href="{% url 'product-edit' product.pk %}" class="btn btn-sm"
+       style="background:rgba(255,255,255,.15);color:#fff;font-size:.8rem;">
+      <i class="bi bi-pencil me-1"></i> Tahrirlash
+    </a>
+    <a href="{% url 'product-delete' product.pk %}" class="btn btn-sm"
+       style="background:rgba(255,255,255,.1);color:#fca5a5;font-size:.8rem;">
+      <i class="bi bi-trash me-1"></i> O'chirish
+    </a>
+    {% if not product.is_active %}
+    <span class="badge-custom badge-cancelled ms-auto">🔒 Nofaol</span>
+    {% else %}
+    <span class="badge-custom badge-delivered ms-auto">✅ Faol</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
   <div class="row g-5">
     <div class="col-lg-5">
       <div class="product-gallery">
@@ -77,6 +142,9 @@
           <span class="badge-custom" style="background:var(--c-accent-lt);color:var(--c-accent);">{{ product.category.name }}</span>
           {% endif %}
         </div>
+
+        {# ── Saqlash / Taqqoslash / Like: faqat USER uchun ── #}
+        {% if user.role == 'user' %}
         <div class="d-flex gap-2 flex-wrap">
           {% if user.is_authenticated %}
           <form method="POST" action="{% url 'wishlist-toggle' product.pk %}">
@@ -102,6 +170,16 @@
           </form>
           {% endif %}
         </div>
+        {% elif not user.is_authenticated %}
+        <div class="d-flex gap-2">
+          <form method="POST" action="{% url 'compare-add' product.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-custom btn-sm">
+              <i class="bi bi-arrow-left-right me-1"></i>Taqqoslash
+            </button>
+          </form>
+        </div>
+        {% endif %}
       </div>
 
       <h1 style="font-size:clamp(1.5rem,3vw,2.2rem);">{{ product.name }}</h1>
@@ -132,40 +210,74 @@
         </div>
       </div>
 
-      {% if product.stock > 0 and user.is_authenticated %}
-      <form method="POST" action="{% url 'cart-add' %}" class="d-flex gap-3 align-items-center mb-4">
-        {% csrf_token %}
-        <input type="hidden" name="product" value="{{ product.pk }}" />
-        <div class="qty-control">
-          <button type="button" class="qty-btn" onclick="changeQty(-1)"><i class="bi bi-dash"></i></button>
-          <input type="number" name="quantity" id="qtyInput" class="qty-input" value="1" min="1" max="{{ product.stock }}" />
-          <button type="button" class="qty-btn" onclick="changeQty(1)"><i class="bi bi-plus"></i></button>
-        </div>
-        <button type="submit" class="btn btn-primary flex-grow-1" style="padding:.7rem;">
-          <i class="bi bi-bag-plus me-2"></i>Savatga qo'shish
+      {# ══ Harakatlar — rolga qarab ══ #}
+      {% if user.role == 'user' %}
+        {# USER: savatga qo'shish #}
+        {% if product.stock > 0 and user.is_authenticated %}
+        <form method="POST" action="{% url 'cart-add' %}" class="d-flex gap-3 align-items-center mb-4">
+          {% csrf_token %}
+          <input type="hidden" name="product" value="{{ product.pk }}" />
+          <div class="qty-control">
+            <button type="button" class="qty-btn" onclick="changeQty(-1)"><i class="bi bi-dash"></i></button>
+            <input type="number" name="quantity" id="qtyInput" class="qty-input" value="1" min="1" max="{{ product.stock }}" />
+            <button type="button" class="qty-btn" onclick="changeQty(1)"><i class="bi bi-plus"></i></button>
+          </div>
+          <button type="submit" class="btn btn-primary flex-grow-1" style="padding:.7rem;">
+            <i class="bi bi-bag-plus me-2"></i>Savatga qo'shish
+          </button>
+        </form>
+        {% else %}
+        <button class="btn btn-outline-custom mb-4" disabled>
+          <i class="bi bi-x-circle me-1"></i> Mahsulot tugagan
         </button>
-      </form>
-      {% elif not user.is_authenticated %}
-      <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary py-2 mb-4">
-        <i class="bi bi-person me-1"></i> Kirish va sotib olish
-      </a>
-      {% else %}
-      <button class="btn btn-outline-custom mb-4" disabled>
-        <i class="bi bi-x-circle me-1"></i> Mahsulot tugagan
-      </button>
-      {% endif %}
+        {% endif %}
+        <div class="d-flex flex-wrap gap-2">
+          <div class="info-pill"><i class="bi bi-truck"></i> Bepul yetkazib berish</div>
+          <div class="info-pill"><i class="bi bi-shield-check"></i> Kafolat mavjud</div>
+          <div class="info-pill"><i class="bi bi-arrow-counterclockwise"></i> 14 kun qaytarish</div>
+        </div>
 
-      <div class="d-flex flex-wrap gap-2">
-        <div class="info-pill"><i class="bi bi-truck"></i> Bepul yetkazib berish</div>
-        <div class="info-pill"><i class="bi bi-shield-check"></i> Kafolat mavjud</div>
-        <div class="info-pill"><i class="bi bi-arrow-counterclockwise"></i> 14 kun qaytarish</div>
-      </div>
+      {% elif not user.is_authenticated %}
+        {# Kirish talab qilinadi #}
+        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary py-2 mb-4">
+          <i class="bi bi-person me-1"></i> Kirish va sotib olish
+        </a>
+
+      {% elif user.role == 'seller' and product.seller == user %}
+        {# SELLER: o'z mahsulotini tahrirlash va o'chirish #}
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{% url 'product-edit' product.pk %}" class="btn btn-success-custom">
+            <i class="bi bi-pencil me-1"></i> Tahrirlash
+          </a>
+          <a href="{% url 'product-delete' product.pk %}" class="btn btn-danger-custom">
+            <i class="bi bi-trash me-1"></i> O'chirish
+          </a>
+          <a href="{% url 'product-create' %}" class="btn btn-outline-custom">
+            <i class="bi bi-plus-circle me-1"></i> Yangi mahsulot
+          </a>
+        </div>
+
+      {% elif user.role == 'admin' or user.is_staff %}
+        {# ADMIN: to'liq boshqaruv #}
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{% url 'product-edit' product.pk %}" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i> Tahrirlash
+          </a>
+          <a href="{% url 'product-delete' product.pk %}" class="btn btn-danger-custom">
+            <i class="bi bi-trash me-1"></i> O'chirish
+          </a>
+          <a href="{% url 'product-create' %}" class="btn btn-outline-custom">
+            <i class="bi bi-plus-circle me-1"></i> Yangi mahsulot
+          </a>
+        </div>
+      {% endif %}
     </div>
   </div>
 
-  <!-- TABS -->
+  <!-- ════ TABS ════ -->
   <div class="mt-5">
     <ul class="nav gap-2 mb-4 tab-custom" id="prodTabs">
+      {# Sharhlar — barchaga ko'rinadi #}
       <li class="nav-item">
         <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#commentsTab">
           <i class="bi bi-chat-text me-1"></i> Sharhlar ({{ product.comments.count }})
@@ -185,11 +297,11 @@
 
     <div class="tab-content">
 
-      <!-- SHARHLAR -->
+      <!-- ══ SHARHLAR ══ -->
       <div class="tab-pane fade show active" id="commentsTab">
         <div class="row g-4">
           <div class="col-lg-4">
-            {% if user.is_authenticated %}
+            {% if user.is_authenticated and user.role == 'user' %}
             <div class="card-custom p-3">
               <h6 class="mb-3">Sharh qoldiring</h6>
               <form method="POST" action="{% url 'comment-list' product.pk %}">
@@ -210,7 +322,15 @@
                 <button type="submit" class="btn btn-primary w-100"><i class="bi bi-send me-1"></i>Yuborish</button>
               </form>
             </div>
-            {% else %}
+            {% elif user.role == 'seller' or user.role == 'admin' or user.is_staff %}
+            <div class="card-custom p-3 text-center"
+                 style="background:var(--c-bg);border:1px dashed var(--c-border);">
+              <i class="bi bi-chat-text" style="font-size:2rem;color:var(--c-muted);"></i>
+              <p class="mt-2 mb-0" style="font-size:.875rem;color:var(--c-muted);">
+                Sharhlar faqat xaridorlar tomonidan yoziladi.
+              </p>
+            </div>
+            {% elif not user.is_authenticated %}
             <div class="card-custom p-3 text-center">
               <i class="bi bi-chat-text" style="font-size:2rem;color:var(--c-muted);"></i>
               <p class="mt-2" style="font-size:.875rem;color:var(--c-muted);">Sharh uchun kiring</p>
@@ -218,6 +338,7 @@
             </div>
             {% endif %}
           </div>
+
           <div class="col-lg-8">
             {% for comment in product.comments.all %}
             <div class="comment-card">
@@ -234,10 +355,19 @@
                     </div>
                   </div>
                   <p class="mt-2 mb-0" style="font-size:.9rem;">{{ comment.text }}</p>
-                  {% if user == comment.user or user.is_staff %}
+                  {% if user == comment.user %}
+                  {# User: tahrirlash va o'chirish #}
                   <div class="d-flex gap-2 mt-2">
                     <a href="{% url 'comment-detail' comment.pk %}" class="btn btn-ghost btn-sm p-1" style="font-size:.8rem;"><i class="bi bi-pencil me-1"></i>Tahrirlash</a>
                     <form method="POST" action="{% url 'comment-delete' comment.pk %}" onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-ghost btn-sm p-1" style="font-size:.8rem;color:var(--c-danger);"><i class="bi bi-trash me-1"></i>O'chirish</button>
+                    </form>
+                  </div>
+                  {% elif user.role == 'seller' %}
+                  {# Seller: faqat o'chirish #}
+                  <div class="d-flex gap-2 mt-2">
+                    <form method="POST" action="{% url 'comment-delete' comment.pk %}" onsubmit="return confirm('Sharhni o\'chirishni tasdiqlaysizmi?')">
                       {% csrf_token %}
                       <button type="submit" class="btn btn-ghost btn-sm p-1" style="font-size:.8rem;color:var(--c-danger);"><i class="bi bi-trash me-1"></i>O'chirish</button>
                     </form>
@@ -256,11 +386,15 @@
         </div>
       </div>
 
-      <!-- SAVOL & JAVOB -->
+      <!-- ══ SAVOL & JAVOB ══ -->
       <div class="tab-pane fade" id="qaTab">
         <div class="row g-4">
+
+          <!-- Savol berish / Admin-Seller eslatma paneli -->
           <div class="col-lg-4">
-            {% if user.is_authenticated %}
+
+            {% if user.role == 'user' and user.is_authenticated %}
+            {# USER: savol berish formi #}
             <div class="card-custom p-3">
               <h6 class="mb-1">Savol bering</h6>
               <p style="font-size:.8rem;color:var(--c-muted);margin-bottom:1rem;">Mahsulot haqida savolingiz bormi?</p>
@@ -272,15 +406,50 @@
                 <button type="submit" class="btn btn-primary w-100"><i class="bi bi-send me-1"></i>Yuborish</button>
               </form>
             </div>
+
+            {% elif user.role == 'seller' and product.seller == user %}
+            {# SELLER: faqat o'z mahsulotida — javob berish eslatmasi #}
+            <div class="card-custom p-3 text-center"
+                 style="background:#ECFDF5;border-color:#6EE7B7;">
+              <i class="bi bi-shop" style="font-size:2rem;color:#065F46;display:block;margin-bottom:.5rem;"></i>
+              <p style="font-size:.875rem;color:#065F46;font-weight:600;margin:0;">
+                🏪 Bu sizning mahsulotingiz.<br>
+                <span style="font-weight:400;font-size:.8rem;color:#047857;">Mijozlar savollariga javob bering.</span>
+              </p>
+            </div>
+
+            {% elif user.role == 'seller' and product.seller != user %}
+            {# SELLER: boshqa seller mahsuloti — savol ham bera olmaydi #}
+            <div class="card-custom p-3 text-center">
+              <i class="bi bi-lock" style="font-size:2rem;color:var(--c-muted);"></i>
+              <p class="mt-2" style="font-size:.875rem;color:var(--c-muted);">
+                Bu boshqa seller mahsuloti.
+              </p>
+            </div>
+
+            {% elif user.role == 'admin' or user.is_staff %}
+            {# ADMIN: savol bera olmaydi, javob ham bera olmaydi #}
+            <div class="card-custom p-3 text-center"
+                 style="background:var(--c-accent-lt);border-color:var(--c-accent);">
+              <i class="bi bi-shield-check" style="font-size:2rem;color:var(--c-accent);display:block;margin-bottom:.5rem;"></i>
+              <p style="font-size:.875rem;color:var(--c-accent);font-weight:600;margin:0;">
+                Admin rejimisiz.<br>
+                <span style="font-weight:400;font-size:.8rem;">Savollarga faqat seller javob beradi.</span>
+              </p>
+            </div>
+
             {% else %}
+            {# Mehmon #}
             <div class="card-custom p-3 text-center">
               <i class="bi bi-question-circle" style="font-size:2rem;color:var(--c-muted);"></i>
               <p class="mt-2" style="font-size:.875rem;color:var(--c-muted);">Savol berish uchun kiring</p>
               <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Kirish</a>
             </div>
             {% endif %}
+
           </div>
 
+          <!-- Savollar ro'yxati -->
           <div class="col-lg-8">
             {% for question in product.questions.all %}{% if question.is_active %}
             <div class="qa-item">
@@ -291,7 +460,7 @@
                     <strong style="font-size:.875rem;">{{ question.user.username }}</strong>
                     <span class="qa-q-badge">Savol</span>
                     <span style="font-size:.75rem;color:var(--c-muted);">{{ question.created_at|date:"d.m.Y" }}</span>
-                    {% if user == question.user or user.is_staff %}
+                    {% if user == question.user or user.role == 'admin' or user.is_staff %}
                     <form method="POST" action="{% url 'question-delete' question.pk %}" class="ms-auto" onsubmit="return confirm('O\'chirilsinmi?')">
                       {% csrf_token %}
                       <button type="submit" class="btn btn-ghost p-0" style="font-size:.8rem;color:var(--c-danger);"><i class="bi bi-trash"></i></button>
@@ -299,32 +468,44 @@
                     {% endif %}
                   </div>
                   <p style="font-size:.9rem;margin:0 0 .5rem;">{{ question.text }}</p>
-                  {% if user.is_authenticated %}
-                  <button class="btn btn-ghost p-0" style="font-size:.8rem;color:var(--c-muted);"
+
+                  {# ── Javob berish: FAQAT SELLER uchun ── #}
+                  {% if user.role == 'seller' %}
+                  <button class="btn btn-ghost p-0"
+                          style="font-size:.8rem;color:#065F46;font-weight:600;"
                           onclick="toggleAForm({{ question.pk }})">
                     <i class="bi bi-reply me-1"></i>Javob berish
                   </button>
                   <div id="af-{{ question.pk }}" class="answer-form-wrap">
                     <form method="POST" action="{% url 'answer-create' question.pk %}" class="d-flex gap-2 mt-2">
                       {% csrf_token %}
-                      <input type="text" name="text" class="form-control form-control-sm" placeholder="Javobingiz…" required>
-                      <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-send"></i></button>
+                      <input type="text" name="text" class="form-control form-control-sm"
+                             placeholder="Javobingizni yozing…" required>
+                      <button type="submit" class="btn btn-sm"
+                              style="background:#2D6A4F;color:#fff;">
+                        <i class="bi bi-send"></i>
+                      </button>
                     </form>
                   </div>
                   {% endif %}
                 </div>
               </div>
+
               {% if question.answers.exists %}
               <div class="qa-answers">
                 {% for answer in question.answers.all %}
                 <div class="qa-answer-row">
-                  <div class="qa-avatar" style="width:28px;height:28px;font-size:.7rem;background:{% if answer.is_staff_answer %}#2D6A4F{% else %}#6c757d{% endif %};">
+                  <div class="qa-avatar" style="width:28px;height:28px;font-size:.7rem;background:{% if answer.user.role == 'seller' %}#2D6A4F{% else %}#1A1A2E{% endif %};">
                     {{ answer.user.username|first|upper }}
                   </div>
                   <div>
                     <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
                       <strong style="font-size:.8rem;">{{ answer.user.username }}</strong>
-                      {% if answer.is_staff_answer %}<span class="qa-staff">✓ Admin</span>{% endif %}
+                      {% if answer.user.role == 'seller' %}
+                        <span class="qa-seller-badge">🏪 Seller</span>
+                      {% else %}
+                        <span class="qa-staff">✓ Admin</span>
+                      {% endif %}
                       <span style="font-size:.72rem;color:var(--c-muted);">{{ answer.created_at|date:"d.m.Y" }}</span>
                     </div>
                     <p style="font-size:.875rem;margin:0;color:var(--c-muted);">{{ answer.text }}</p>
@@ -334,7 +515,7 @@
               </div>
               {% else %}
               <div style="padding:.5rem 1.25rem .5rem 3.5rem;font-size:.8rem;color:var(--c-muted);border-top:1px solid var(--c-border);">
-                <i class="bi bi-hourglass me-1"></i>Hali javob yo'q
+                <i class="bi bi-hourglass me-1"></i>Hali javob berilmadi
               </div>
               {% endif %}
             </div>
@@ -345,10 +526,11 @@
             </div>
             {% endfor %}
           </div>
+
         </div>
       </div>
 
-      <!-- O'XSHASH -->
+      <!-- ══ O'XSHASH ══ -->
       <div class="tab-pane fade" id="relatedTab">
         <div class="row g-3">
           {% for rel in related_products %}

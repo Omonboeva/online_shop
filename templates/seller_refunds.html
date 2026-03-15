@@ -1,0 +1,392 @@
+{% extends 'base.html' %}
+{% block title %}Seller — Qaytarish So'rovlari{% endblock %}
+
+{% block extra_css %}
+<style>
+  .seller-sidebar {
+    background: var(--c-accent);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    color: #fff;
+    position: sticky;
+    top: calc(var(--navbar-h) + 1rem);
+  }
+  .seller-nav a {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .6rem .9rem;
+    border-radius: var(--radius-md);
+    color: rgba(255,255,255,.7);
+    font-size: .875rem; font-weight: 500;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+    margin-bottom: .2rem;
+  }
+  .seller-nav a:hover, .seller-nav a.active {
+    background: rgba(255,255,255,.15); color: #fff;
+  }
+
+  .status-tabs { display:flex; gap:.4rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+  .status-tab {
+    padding: .5rem 1.2rem; border-radius: 100px;
+    font-size: .82rem; font-weight: 700;
+    border: 1.5px solid var(--c-border); color: var(--c-muted);
+    text-decoration: none; transition: all .2s;
+    display: inline-flex; align-items: center; gap: .35rem;
+  }
+  .status-tab:hover { border-color: var(--c-accent); color: var(--c-accent); background: var(--c-accent-lt); }
+  .status-tab.active { background: var(--c-accent); border-color: var(--c-accent); color: #fff !important; }
+
+  .refund-card {
+    background: var(--c-surface); border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg); margin-bottom: 1rem;
+    overflow: hidden; transition: border-color .2s, box-shadow .2s;
+  }
+  .refund-card:hover { border-color: var(--c-accent); box-shadow: var(--shadow-md); }
+
+  .refund-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.5rem; border-bottom: 1px solid var(--c-border);
+    background: var(--c-bg); flex-wrap: wrap; gap: .75rem;
+  }
+  .refund-body { padding: 1.5rem; }
+
+  .refund-reason {
+    background: #FFFBEB; border-left: 3px solid var(--c-warning);
+    padding: .8rem 1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: .9rem; margin-bottom: 1.2rem; color: var(--c-text); line-height: 1.6;
+  }
+  .refund-admin-note {
+    background: var(--c-accent-lt); border-left: 3px solid var(--c-accent);
+    padding: .8rem 1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: .9rem; margin-bottom: 1.2rem; color: var(--c-text); line-height: 1.6;
+  }
+
+  .s-pending   { background:#FFF3CD; color:#856404; }
+  .s-approved  { background:#D4EDDA; color:#155724; }
+  .s-rejected  { background:#F8D7DA; color:#721C24; }
+  .s-completed { background:#CCE5FF; color:#004085; }
+
+  /* Order items mini table inside refund card */
+  .order-items-mini {
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: 1.2rem;
+  }
+  .order-items-mini table { width:100%; border-collapse: collapse; }
+  .order-items-mini thead th {
+    font-size: .7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .07em; color: var(--c-muted);
+    padding: .5rem .75rem;
+    border-bottom: 1px solid var(--c-border);
+    background: var(--c-surface);
+  }
+  .order-items-mini tbody td {
+    font-size: .82rem; padding: .5rem .75rem;
+    border-bottom: 1px solid var(--c-border);
+    vertical-align: middle;
+  }
+  .order-items-mini tbody tr:last-child td { border-bottom: none; }
+  .item-thumb {
+    width: 32px; height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--c-border);
+    border: 1px solid var(--c-border);
+    overflow: hidden; display: flex;
+    align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .item-thumb img { width:100%; height:100%; object-fit:cover; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% if not user.is_authenticated %}
+<div class="empty-state">
+  <div class="empty-icon"><i class="bi bi-lock"></i></div>
+  <h3>Kirish talab qilinadi</h3>
+  <a href="{% url 'login' %}" class="btn btn-primary mt-2">Kirish</a>
+</div>
+
+{% elif user.role != 'seller' and not user.is_staff and user.role != 'admin' %}
+<div class="empty-state">
+  <div class="empty-icon"><i class="bi bi-shield-x"></i></div>
+  <h3>Ruxsat yo'q</h3>
+  <p style="color:var(--c-muted);">Bu sahifa faqat <strong>seller</strong> va <strong>admin</strong> uchun.</p>
+  <a href="{% url 'product-list' %}" class="btn btn-outline-custom mt-2">
+    <i class="bi bi-arrow-left me-1"></i> Orqaga
+  </a>
+</div>
+
+{% else %}
+
+<div class="container py-5">
+  <div class="row g-4">
+
+    <!-- Sidebar -->
+    <div class="col-lg-2">
+      <div class="seller-sidebar">
+        <div style="font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:.75rem;font-weight:700;">Menu</div>
+        <nav class="seller-nav">
+          <a href="{% url 'seller-orders' %}">
+            <i class="bi bi-receipt"></i> Buyurtmalar
+          </a>
+          <a href="{% url 'seller-refunds' %}" class="active">
+            <i class="bi bi-arrow-counterclockwise"></i> Qaytarishlar
+            {% if pending_refunds_count %}
+            <span style="background:#ef4444;color:#fff;font-size:.65rem;font-weight:800;
+                         padding:.1rem .4rem;border-radius:100px;margin-left:auto;">
+              {{ pending_refunds_count }}
+            </span>
+            {% endif %}
+          </a>
+          <a href="{% url 'product-list' %}">
+            <i class="bi bi-box-seam"></i> Mahsulotlar
+          </a>
+          {% if user.is_staff or user.role == 'admin' %}
+          <a href="{% url 'seller-orders' %}">
+            <i class="bi bi-shield-check"></i> Admin panel
+          </a>
+          {% endif %}
+        </nav>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="col-lg-10">
+
+      <div class="page-header">
+        <div>
+          <h1>↩️ <span>Qaytarish So'rovlari</span></h1>
+          <p>
+            {% if user.role == 'seller' %}
+              <span class="badge-custom" style="background:#D1FAE5;color:#065F46;">🏪 Seller</span>
+              — Mahsulotlaringizga kelgan qaytarish so'rovlari
+            {% else %}
+              <span class="badge-custom" style="background:#FEE2E2;color:#991B1B;">👑 Admin</span>
+              — Barcha qaytarish so'rovlari
+            {% endif %}
+          </p>
+        </div>
+        <div>
+          <span class="badge-custom badge-pending">{{ refunds|length }} ta so'rov</span>
+        </div>
+      </div>
+
+      <!-- Status filtri -->
+      <div class="status-tabs">
+        <a href="{% url 'seller-refunds' %}"
+           class="status-tab {% if not current_status %}active{% endif %}">
+          <i class="bi bi-grid"></i> Barchasi
+        </a>
+        <a href="?status=pending"
+           class="status-tab {% if current_status == 'pending' %}active{% endif %}">⏳ Kutilmoqda</a>
+        <a href="?status=approved"
+           class="status-tab {% if current_status == 'approved' %}active{% endif %}">✅ Qabul qilindi</a>
+        <a href="?status=rejected"
+           class="status-tab {% if current_status == 'rejected' %}active{% endif %}">❌ Rad etildi</a>
+        <a href="?status=completed"
+           class="status-tab {% if current_status == 'completed' %}active{% endif %}">🎉 Bajarildi</a>
+      </div>
+
+      {% for refund in refunds %}
+      <div class="refund-card">
+
+        <!-- Header -->
+        <div class="refund-header">
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:42px;height:42px;border-radius:50%;background:var(--c-accent);color:#fff;
+                        display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;">
+              {{ refund.user.username|first|upper }}
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:.95rem;">
+                {{ refund.user.get_full_name|default:refund.user.username }}
+                <span style="font-size:.78rem;color:var(--c-muted);font-weight:400;">@{{ refund.user.username }}</span>
+              </div>
+              <div style="font-size:.78rem;color:var(--c-muted);">
+                <i class="bi bi-clock me-1"></i>{{ refund.created_at|date:"d.m.Y H:i" }}
+                &nbsp;·&nbsp; So'rov #{{ refund.pk }}
+              </div>
+              {% if refund.user.phone %}
+              <div style="font-size:.72rem;color:var(--c-muted);">
+                <i class="bi bi-telephone me-1"></i>{{ refund.user.phone }}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3 flex-wrap">
+            <a href="{% url 'order-detail' refund.order.pk %}"
+               style="font-size:.85rem;color:var(--c-accent);font-weight:600;">
+              <i class="bi bi-receipt me-1"></i>Buyurtma #{{ refund.order.pk }}
+            </a>
+            <span style="font-weight:800;color:var(--c-accent2);font-size:.95rem;">
+              {{ refund.order.total_price|floatformat:0 }} so'm
+            </span>
+            <!-- Buyurtma holati -->
+            <span class="badge-custom badge-{{ refund.order.status }}" style="font-size:.72rem;">
+              {% if refund.order.status == 'pending' %}⏳ Kutilmoqda
+              {% elif refund.order.status == 'processing' %}⚙️ Jarayonda
+              {% elif refund.order.status == 'shipped' %}🚚 Yetkazilmoqda
+              {% elif refund.order.status == 'delivered' %}✅ Yetkazildi
+              {% elif refund.order.status == 'cancelled' %}❌ Bekor
+              {% endif %}
+            </span>
+            <span class="badge-custom s-{{ refund.status }}">
+              {% if refund.status == 'pending'   %}⏳ Kutilmoqda
+              {% elif refund.status == 'approved'  %}✅ Qabul qilindi
+              {% elif refund.status == 'rejected'  %}❌ Rad etildi
+              {% elif refund.status == 'completed' %}🎉 Bajarildi
+              {% endif %}
+            </span>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="refund-body">
+
+          <!-- Buyurtmadagi mahsulotlar mini jadval -->
+          <p class="section-label mb-2" style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--c-muted);">
+            Buyurtma tarkibi
+          </p>
+          <div class="order-items-mini mb-3">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mahsulot</th>
+                  <th>Miqdor</th>
+                  <th>Narx</th>
+                  <th>Jami</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in refund.order.items.all %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="item-thumb">
+                        {% if item.product and item.product.image %}
+                          <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" />
+                        {% else %}
+                          <i class="bi bi-image" style="color:var(--c-muted);font-size:.65rem;"></i>
+                        {% endif %}
+                      </div>
+                      <div>
+                        <div style="font-weight:600;">{{ item.product_name }}</div>
+                        {% if item.product.seller %}
+                        <div style="font-size:.7rem;color:var(--c-muted);">
+                          Seller: {{ item.product.seller.username }}
+                        </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </td>
+                  <td>× {{ item.quantity }}</td>
+                  <td>{{ item.price|floatformat:0 }} so'm</td>
+                  <td style="font-weight:700;color:var(--c-accent2);">{{ item.get_subtotal|floatformat:0 }} so'm</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Yetkazib berish manzili -->
+          <div class="d-flex align-items-center gap-2 mb-3"
+               style="font-size:.85rem;color:var(--c-muted);background:var(--c-bg);
+                      padding:.6rem .9rem;border-radius:var(--radius-md);border:1px solid var(--c-border);">
+            <i class="bi bi-geo-alt" style="color:var(--c-accent2);flex-shrink:0;"></i>
+            <span><strong>Manzil:</strong> {{ refund.order.address }}</span>
+          </div>
+
+          <!-- Qaytarish sababi -->
+          <p class="section-label mb-2" style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--c-muted);">
+            Qaytarish sababi
+          </p>
+          <div class="refund-reason">{{ refund.reason }}</div>
+
+          <!-- Admin izohi (agar mavjud bo'lsa) -->
+          {% if refund.admin_note %}
+          <p class="section-label mb-2" style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--c-muted);">
+            Admin izohi
+          </p>
+          <div class="refund-admin-note">{{ refund.admin_note }}</div>
+          {% endif %}
+
+          {# ══ Seller ko'ra oladi, lekin o'zgartira olmaydi ══ #}
+          {% if user.role == 'seller' and not user.is_staff and user.role != 'admin' %}
+          <div style="background:var(--c-bg);border:1px solid var(--c-border);
+                      border-radius:var(--radius-md);padding:.75rem 1rem;
+                      display:flex;align-items:center;gap:.75rem;font-size:.875rem;color:var(--c-muted);">
+            <i class="bi bi-info-circle" style="flex-shrink:0;"></i>
+            <span>Bu so'rovni ko'rib chiqish <strong>admin</strong> tomonidan amalga oshiriladi.
+              Qaror 1–3 ish kuni ichida e'lon qilinadi.</span>
+          </div>
+
+          {# ══ Admin: tahrirlash imkoniyati ══ #}
+          {% elif user.role == 'admin' or user.is_staff %}
+          <hr style="border-color:var(--c-border);margin:1rem 0;">
+          <form action="{% url 'seller-refund-update' refund.pk %}" method="post"
+                class="d-flex flex-wrap gap-3 align-items-end">
+            {% csrf_token %}
+            <div style="flex:1;min-width:200px;">
+              <label class="form-label">Admin izohi</label>
+              <input type="text" name="admin_note" class="form-control"
+                     placeholder="Izoh kiriting..."
+                     value="{{ refund.admin_note|default:'' }}">
+            </div>
+            <div>
+              <label class="form-label">Status</label>
+              <select name="status" class="form-control" style="width:auto;">
+                <option value="pending"   {% if refund.status == 'pending'   %}selected{% endif %}>⏳ Kutilmoqda</option>
+                <option value="approved"  {% if refund.status == 'approved'  %}selected{% endif %}>✅ Qabul qilindi</option>
+                <option value="rejected"  {% if refund.status == 'rejected'  %}selected{% endif %}>❌ Rad etildi</option>
+                <option value="completed" {% if refund.status == 'completed' %}selected{% endif %}>🎉 Bajarildi</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Buyurtma holati</label>
+              <select name="order_status" class="form-control" style="width:auto;">
+                <option value=""          >— O'zgartirmaslik —</option>
+                <option value="pending"   {% if refund.order.status == 'pending'    %}selected{% endif %}>⏳ Kutilmoqda</option>
+                <option value="processing"{% if refund.order.status == 'processing' %}selected{% endif %}>⚙️ Jarayonda</option>
+                <option value="shipped"   {% if refund.order.status == 'shipped'    %}selected{% endif %}>🚚 Yetkazilmoqda</option>
+                <option value="delivered" {% if refund.order.status == 'delivered'  %}selected{% endif %}>✅ Yetkazildi</option>
+                <option value="cancelled" {% if refund.order.status == 'cancelled'  %}selected{% endif %}>❌ Bekor qilindi</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-floppy me-1"></i> Saqlash
+            </button>
+          </form>
+          {% endif %}
+
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-clipboard-check"></i></div>
+        <h3>Qaytarish so'rovlari yo'q</h3>
+        <p>
+          {% if current_status %}
+            "{{ current_status }}" statusidagi so'rovlar topilmadi.
+          {% else %}
+            Hozircha hech qanday so'rov kelib tushmagan.
+          {% endif %}
+        </p>
+        {% if current_status %}
+        <a href="{% url 'seller-refunds' %}" class="btn btn-outline-custom mt-2">
+          <i class="bi bi-arrow-left me-1"></i> Barchasini ko'rish
+        </a>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+    </div>
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}

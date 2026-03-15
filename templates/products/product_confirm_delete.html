@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}O'chirishni tasdiqlang — {{ product.name }}{% endblock %}
+
+{% block content %}
+
+{# ── Ruxsat tekshiruvi ── #}
+{% if not user.is_authenticated %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-lock"></i></div>
+    <h3>Kirish talab qilinadi</h3>
+    <a href="{% url 'login' %}" class="btn btn-primary mt-2">Kirish</a>
+  </div>
+
+{% elif user.role == 'user' %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-shield-x"></i></div>
+    <h3>Ruxsat yo'q</h3>
+    <p style="color:var(--c-muted);">Mahsulotlarni o'chirish faqat admin va seller uchun.</p>
+    <a href="{% url 'product-list' %}" class="btn btn-outline-custom mt-2">
+      <i class="bi bi-arrow-left me-1"></i> Orqaga
+    </a>
+  </div>
+
+{% else %}
+  {# ── Admin / Seller uchun ── #}
+  <div class="container py-5" style="max-width:520px;">
+    <div class="card-custom p-4 text-center">
+
+      <div class="mb-3">
+        {% if user.role == 'admin' or user.is_staff %}
+          <span class="badge-custom" style="background:#FEE2E2;color:#991B1B;">👑 Admin rejimi</span>
+        {% else %}
+          <span class="badge-custom" style="background:#D1FAE5;color:#065F46;">🏪 Seller rejimi</span>
+        {% endif %}
+      </div>
+
+      <div style="width:72px;height:72px;border-radius:50%;background:#FEE2E2;
+                  display:flex;align-items:center;justify-content:center;
+                  margin:0 auto 1.25rem;font-size:2rem;">
+        🗑️
+      </div>
+
+      <h4 style="margin-bottom:.5rem;">Mahsulotni o'chirishni tasdiqlaysizmi?</h4>
+      <p style="color:var(--c-muted);font-size:.9rem;margin-bottom:1.5rem;">
+        <strong style="color:var(--c-text);">{{ product.name }}</strong> butunlay o'chiriladi.
+        Bu amalni qaytarib bo'lmaydi!
+      </p>
+
+      {% if product.image %}
+      <div style="width:120px;height:120px;border-radius:var(--radius-md);
+                  overflow:hidden;margin:0 auto 1rem;">
+        <img src="{{ product.image.url }}" style="width:100%;height:100%;object-fit:cover;">
+      </div>
+      {% endif %}
+
+      <div style="background:var(--c-bg);border:1px solid var(--c-border);
+                  border-radius:var(--radius-md);padding:.75rem 1rem;
+                  margin-bottom:1.5rem;text-align:left;font-size:.875rem;">
+        <div class="d-flex justify-content-between mb-1">
+          <span style="color:var(--c-muted);">Narxi:</span>
+          <strong>{{ product.price|floatformat:0 }} so'm</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-1">
+          <span style="color:var(--c-muted);">Omborda:</span>
+          <strong>{{ product.stock }} ta</strong>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span style="color:var(--c-muted);">Holat:</span>
+          <strong style="color:{% if product.is_active %}var(--c-success){% else %}var(--c-danger){% endif %};">
+            {% if product.is_active %}Faol{% else %}Nofaol{% endif %}
+          </strong>
+        </div>
+      </div>
+
+      <div class="d-flex gap-3 justify-content-center">
+        <a href="{% url 'product-detail' product.pk %}" class="btn btn-outline-custom px-4">
+          <i class="bi bi-x me-1"></i> Bekor qilish
+        </a>
+        <form method="POST">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger-custom px-4">
+            <i class="bi bi-trash me-1"></i> Ha, o'chirilsin
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+{% endif %}
+
+{% endblock %}

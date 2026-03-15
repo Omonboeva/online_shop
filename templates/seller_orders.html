@@ -1,0 +1,497 @@
+{% extends 'base.html' %}
+{% block title %}Seller — Buyurtmalar{% endblock %}
+
+{% block extra_css %}
+<style>
+  .seller-sidebar {
+    background: var(--c-accent);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    color: #fff;
+    position: sticky;
+    top: calc(var(--navbar-h) + 1rem);
+  }
+  .seller-nav a {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .6rem .9rem;
+    border-radius: var(--radius-md);
+    color: rgba(255,255,255,.7);
+    font-size: .875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+    margin-bottom: .2rem;
+  }
+  .seller-nav a:hover, .seller-nav a.active {
+    background: rgba(255,255,255,.15);
+    color: #fff;
+  }
+  .stat-card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .stat-icon {
+    width: 52px; height: 52px;
+    border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+  .stat-val   { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; line-height: 1; }
+  .stat-label { font-size: .8rem; color: var(--c-muted); margin-top: .25rem; }
+  .admin-table {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .admin-table table { width: 100%; border-collapse: collapse; }
+  .admin-table thead th {
+    background: var(--c-bg);
+    padding: .8rem 1.1rem;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    border-bottom: 1px solid var(--c-border);
+    white-space: nowrap;
+  }
+  .admin-table tbody td {
+    padding: .85rem 1.1rem;
+    border-bottom: 1px solid var(--c-border);
+    font-size: .875rem;
+    vertical-align: middle;
+  }
+  .admin-table tbody tr:last-child td { border-bottom: none; }
+  .admin-table tbody tr:hover { background: var(--c-bg); }
+  .status-select {
+    border: 1.5px solid var(--c-border);
+    border-radius: var(--radius-md);
+    padding: .3rem .6rem;
+    font-size: .8rem;
+    background: var(--c-surface);
+    color: var(--c-text);
+    cursor: pointer;
+    outline: none;
+    transition: border-color .15s;
+    min-width: 130px;
+  }
+  .status-select:focus { border-color: var(--c-accent); }
+  .status-tabs { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .status-tab {
+    padding: .35rem .85rem;
+    border-radius: 100px;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--c-border);
+    background: transparent;
+    color: var(--c-muted);
+    text-decoration: none;
+    transition: all .15s;
+  }
+  .status-tab:hover      { border-color: var(--c-accent); color: var(--c-accent); }
+  .status-tab.active-tab { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+  .product-mini-list { list-style: none; padding: 0; margin: 0; }
+  .product-mini-list li {
+    display: flex; align-items: center; gap: .5rem;
+    font-size: .78rem; padding: .25rem 0;
+    border-bottom: 1px solid var(--c-border);
+    color: var(--c-text);
+  }
+  .product-mini-list li:last-child { border-bottom: none; }
+  .product-mini-img {
+    width: 30px; height: 30px;
+    border-radius: var(--radius-sm);
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .product-mini-img img { width: 100%; height: 100%; object-fit: cover; }
+  .refund-badge {
+    display: inline-flex; align-items: center; gap: .25rem;
+    font-size: .7rem; font-weight: 700;
+    padding: .2rem .55rem;
+    border-radius: 100px;
+    background: #FFF3CD; color: #856404;
+    border: 1px solid #F0C040;
+    text-decoration: none;
+    transition: opacity .15s;
+  }
+  .refund-badge:hover     { opacity: .8; }
+  .refund-badge.approved  { background: #D4EDDA; color: #155724; border-color: #28a745; }
+  .refund-badge.rejected  { background: #F8D7DA; color: #721C24; border-color: #dc3545; }
+  .refund-badge.completed { background: #CCE5FF; color: #004085; border-color: #007bff; }
+  .badge-pending    { background: #FFF3CD !important; color: #856404 !important; }
+  .badge-processing { background: #CCE5FF !important; color: #004085 !important; }
+  .badge-shipped    { background: #E2D9F3 !important; color: #5a3e91 !important; }
+  .badge-delivered  { background: #D4EDDA !important; color: #155724 !important; }
+  .badge-cancelled  { background: #F8D7DA !important; color: #721C24 !important; }
+  .empty-state-inner { text-align: center; padding: 4rem 2rem; }
+  .empty-state-inner i { font-size: 3rem; color: var(--c-muted); display: block; margin-bottom: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  {% if not user.is_authenticated %}
+    <div class="empty-state-inner">
+      <i class="bi bi-lock"></i>
+      <h3>Kirish talab qilinadi</h3>
+      <a href="{% url 'login' %}" class="btn btn-primary mt-2">Kirish</a>
+    </div>
+
+  {% elif user.role != 'seller' and not user.is_staff and user.role != 'admin' %}
+    <div class="empty-state-inner">
+      <i class="bi bi-shield-x"></i>
+      <h3>Ruxsat yo'q</h3>
+      <p style="color:var(--c-muted);">Bu sahifa faqat <strong>seller</strong> va <strong>admin</strong> uchun.</p>
+      <a href="{% url 'product-list' %}" class="btn btn-outline-custom mt-2">
+        <i class="bi bi-arrow-left me-1"></i> Orqaga
+      </a>
+    </div>
+
+  {% else %}
+
+  <div class="page-header mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="stat-icon" style="background:var(--c-accent-lt);">
+        <i class="bi bi-shop" style="color:var(--c-accent);font-size:1.4rem;"></i>
+      </div>
+      <div>
+        <h1 class="mb-0">Seller Panel</h1>
+        <p class="mb-0 mt-1">
+          {% if user.role == 'seller' %}
+            <span class="badge-custom" style="background:#D1FAE5;color:#065F46;">🏪 Seller</span>
+            — Mahsulotlaringizga kelgan buyurtmalar
+          {% else %}
+            <span class="badge-custom" style="background:#FEE2E2;color:#991B1B;">👑 Admin</span>
+            — Barcha buyurtmalar
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+
+    <div class="col-lg-2">
+      <div class="seller-sidebar">
+        <div style="font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+                    color:rgba(255,255,255,.5);margin-bottom:.75rem;font-weight:700;">
+          Menu
+        </div>
+        <nav class="seller-nav">
+          <a href="{% url 'seller-orders' %}" class="active">
+            <i class="bi bi-receipt"></i> Buyurtmalar
+          </a>
+          <a href="{% url 'seller-refunds' %}">
+            <i class="bi bi-arrow-counterclockwise"></i> Qaytarishlar
+            {% if pending_refunds_count %}
+            <span style="background:#ef4444;color:#fff;font-size:.65rem;font-weight:800;
+                         padding:.1rem .4rem;border-radius:100px;margin-left:auto;">
+              {{ pending_refunds_count }}
+            </span>
+            {% endif %}
+          </a>
+          <a href="{% url 'product-list' %}">
+            <i class="bi bi-box-seam"></i> Mahsulotlar
+          </a>
+          {% if user.is_staff or user.role == 'admin' %}
+          <a href="{% url 'admin-orders' %}">
+            <i class="bi bi-shield-check"></i> Admin panel
+          </a>
+          {% endif %}
+        </nav>
+      </div>
+    </div>
+
+
+    <div class="col-lg-10">
+
+      {# Stats #}
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#FFF3CD;">
+              <i class="bi bi-hourglass-split" style="color:#856404;"></i>
+            </div>
+            <div>
+              <div class="stat-val">{{ stats.pending }}</div>
+              <div class="stat-label">Kutilmoqda</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#CCE5FF;">
+              <i class="bi bi-gear" style="color:#004085;"></i>
+            </div>
+            <div>
+              <div class="stat-val">{{ stats.processing }}</div>
+              <div class="stat-label">Jarayonda</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#D4EDDA;">
+              <i class="bi bi-check-circle" style="color:#155724;"></i>
+            </div>
+            <div>
+              <div class="stat-val">{{ stats.delivered }}</div>
+              <div class="stat-label">Yetkazildi</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--c-accent-lt);">
+              <i class="bi bi-currency-exchange" style="color:var(--c-accent);"></i>
+            </div>
+            <div>
+              <div class="stat-val" style="font-size:1.1rem;">{{ stats.revenue|floatformat:0 }}</div>
+              <div class="stat-label">so'm (jami)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      {% if messages %}
+      <div class="mb-3">
+        {% for msg in messages %}
+        <div class="alert alert-dismissible fade show
+          {% if msg.tags == 'success' %}alert-success
+          {% elif msg.tags == 'error' %}alert-danger
+          {% else %}alert-info{% endif %}" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+        <div class="status-tabs">
+          <a href="{% url 'seller-orders' %}"
+             class="status-tab {% if not current_status %}active-tab{% endif %}">
+            Hammasi ({{ stats.total }})
+          </a>
+          <a href="?status=pending"
+             class="status-tab {% if current_status == 'pending' %}active-tab{% endif %}">⏳ Kutilmoqda</a>
+          <a href="?status=processing"
+             class="status-tab {% if current_status == 'processing' %}active-tab{% endif %}">⚙️ Jarayonda</a>
+          <a href="?status=shipped"
+             class="status-tab {% if current_status == 'shipped' %}active-tab{% endif %}">🚚 Yetkazilmoqda</a>
+          <a href="?status=delivered"
+             class="status-tab {% if current_status == 'delivered' %}active-tab{% endif %}">✅ Yetkazildi</a>
+          <a href="?status=cancelled"
+             class="status-tab {% if current_status == 'cancelled' %}active-tab{% endif %}">❌ Bekor</a>
+        </div>
+
+        <form method="GET" class="d-flex gap-2">
+          {% if current_status %}
+            <input type="hidden" name="status" value="{{ current_status }}">
+          {% endif %}
+          <input type="text" name="search" class="form-control" style="width:220px;"
+                 placeholder="ID yoki foydalanuvchi…"
+                 value="{{ request.GET.search }}">
+          <button type="submit" class="btn btn-outline-custom">
+            <i class="bi bi-search"></i>
+          </button>
+        </form>
+      </div>
+
+
+      <div class="admin-table">
+        <table>
+          <thead>
+            <tr>
+              <th>#ID</th>
+              <th>Xaridor</th>
+              <th>Mahsulotlar</th>
+              <th>Manzil</th>
+              <th>Jami</th>
+              <th>Sana</th>
+              <th>Holat</th>
+              <th>Qaytarish</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td><strong style="font-family:var(--font-display);">#{{ order.id }}</strong></td>
+
+              <td>
+                <div style="font-weight:600;">{{ order.user.get_full_name|default:order.user.username }}</div>
+                <div style="font-size:.75rem;color:var(--c-muted);">@{{ order.user.username }}</div>
+                {% if order.user.phone %}
+                <div style="font-size:.72rem;color:var(--c-muted);">
+                  <i class="bi bi-telephone"></i> {{ order.user.phone }}
+                </div>
+                {% endif %}
+              </td>
+
+
+              <td style="min-width:160px;">
+                <ul class="product-mini-list">
+                  {% for item in order.items.all %}
+                    {% if user.is_staff or user.role == 'admin' %}
+                      <li>
+                        <div class="product-mini-img">
+                          {% if item.product and item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}">
+                          {% else %}
+                            <i class="bi bi-image" style="color:var(--c-muted);font-size:.65rem;"></i>
+                          {% endif %}
+                        </div>
+                        <div style="flex:1;min-width:0;">
+                          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;"
+                               title="{{ item.product_name }}">{{ item.product_name }}</div>
+                          <div style="color:var(--c-muted);font-size:.7rem;">
+                            × {{ item.quantity }} · {{ item.price|floatformat:0 }} so'm
+                          </div>
+                        </div>
+                      </li>
+                    {% elif item.product and item.product.seller == user %}
+                      <li>
+                        <div class="product-mini-img">
+                          {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}">
+                          {% else %}
+                            <i class="bi bi-image" style="color:var(--c-muted);font-size:.65rem;"></i>
+                          {% endif %}
+                        </div>
+                        <div style="flex:1;min-width:0;">
+                          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;"
+                               title="{{ item.product_name }}">{{ item.product_name }}</div>
+                          <div style="color:var(--c-muted);font-size:.7rem;">
+                            × {{ item.quantity }} · {{ item.price|floatformat:0 }} so'm
+                          </div>
+                        </div>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                </ul>
+              </td>
+
+              <td style="max-width:140px;">
+                <div style="font-size:.8rem;color:var(--c-muted);white-space:nowrap;
+                            overflow:hidden;text-overflow:ellipsis;"
+                     title="{{ order.address }}">{{ order.address }}</div>
+              </td>
+
+              <td>
+                <span style="font-weight:700;color:var(--c-accent2);">{{ order.total_price|floatformat:0 }}</span>
+                <span style="font-size:.75rem;color:var(--c-muted);"> so'm</span>
+              </td>
+
+              <td style="font-size:.8rem;color:var(--c-muted);white-space:nowrap;">
+                {{ order.created_at|date:"d.m.Y" }}<br>{{ order.created_at|date:"H:i" }}
+              </td>
+
+              <td>
+                <span class="badge-custom badge-{{ order.status }}">
+                  {% if order.status == 'pending' %}⏳ Kutilmoqda
+                  {% elif order.status == 'processing' %}⚙️ Jarayonda
+                  {% elif order.status == 'shipped' %}🚚 Yetkazilmoqda
+                  {% elif order.status == 'delivered' %}✅ Yetkazildi
+                  {% elif order.status == 'cancelled' %}❌ Bekor
+                  {% endif %}
+                </span>
+              </td>
+
+              <td>
+                {% with order.refund_requests.all as refunds %}
+                  {% if refunds %}
+                    {% with refunds.first as r %}
+                    <a href="{% url 'seller-refunds' %}?order={{ order.pk }}"
+                       class="refund-badge {{ r.status }}"
+                       title="{{ r.reason|default:'Sabab koʻrsatilmagan' }}">
+                      {% if r.status == 'pending' %}⏳ Kutilmoqda
+                      {% elif r.status == 'approved' %}✅ Qabul
+                      {% elif r.status == 'rejected' %}❌ Rad
+                      {% elif r.status == 'completed' %}🎉 Bajarildi
+                      {% endif %}
+                    </a>
+                    {% endwith %}
+                  {% else %}
+                    <span style="font-size:.75rem;color:var(--c-muted);">—</span>
+                  {% endif %}
+                {% endwith %}
+              </td>
+
+
+              <td>
+                <form method="POST" action="{% url 'order-status' order.pk %}"
+                      class="d-flex gap-1 align-items-center">
+                  {% csrf_token %}
+                  <select name="status" class="status-select" onchange="this.form.submit()">
+                    <option value="pending"    {% if order.status == 'pending' %}selected{% endif %}>⏳ Kutilmoqda</option>
+                    <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>⚙️ Jarayonda</option>
+                    <option value="shipped"    {% if order.status == 'shipped' %}selected{% endif %}>🚚 Yetkazilmoqda</option>
+                    <option value="delivered"  {% if order.status == 'delivered' %}selected{% endif %}>✅ Yetkazildi</option>
+                    <option value="cancelled"  {% if order.status == 'cancelled' %}selected{% endif %}>❌ Bekor</option>
+                  </select>
+                  <a href="{% url 'order-detail' order.pk %}" class="btn btn-ghost btn-sm p-1" title="Batafsil">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                </form>
+              </td>
+
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="9">
+                <div class="empty-state-inner">
+                  <i class="bi bi-inbox"></i>
+                  <p style="color:var(--c-muted);">Buyurtmalar topilmadi</p>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {# Pagination #}
+      {% if orders.has_other_pages %}
+      <div class="d-flex justify-content-center mt-4">
+        <div class="d-flex gap-1 flex-wrap">
+          {% if orders.has_previous %}
+          <a href="?page={{ orders.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="filter-chip">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+          {% endif %}
+          {% for num in orders.paginator.page_range %}
+            {% if orders.number == num %}
+              <span class="filter-chip active">{{ num }}</span>
+            {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
+              <a href="?page={{ num }}{% if current_status %}&status={{ current_status }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="filter-chip">{{ num }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if orders.has_next %}
+          <a href="?page={{ orders.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="filter-chip">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>{# /col-lg-10 #}
+  </div>{# /row #}
+  {% endif %}
+</div>
+{% endblock %}

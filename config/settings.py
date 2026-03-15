@@ -21,8 +21,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'corsheaders',
-
-    # local
     'store',
 ]
 
@@ -47,6 +45,7 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.debug',
+                'store.context_processors.navbar_context',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
@@ -84,7 +83,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# ──── DRF ────────────────────────────────────────────
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.SessionAuthentication',
@@ -96,10 +95,25 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 20,
 }
 
-# ──── CORS ───────────────────────────────────────────
+
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
 
-# ──── SESSION ────────────────────────────────────────
-SESSION_COOKIE_AGE = 60 * 60 * 24 * 7  # 1 hafta
+
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
 SESSION_SAVE_EVERY_REQUEST = True
+
+
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/'
+
+
+AUTH_USER_MODEL = 'store.CustomUser'
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'omonboyeva00@gmail.com'
+EMAIL_HOST_PASSWORD = 'hndf hnkk woyx tayn'
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER

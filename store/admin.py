@@ -8,9 +8,38 @@ from .models import (
 
 @admin.register(CustomUser)
 class CustomUserAdmin(UserAdmin):
-    list_display = ('username', 'email', 'first_name', 'last_name', 'is_staff')
+    list_display  = ('username', 'email', 'first_name', 'last_name', 'role', 'is_staff')
+    list_filter   = ('role', 'is_staff', 'is_active')
+    list_editable = ('role',)          # ← jadvaldan to'g'ridan o'zgartirish
+    search_fields = ('username', 'email', 'first_name', 'last_name')
+
+    # Rol o'zgartirish uchun action
+    actions = ['make_user', 'make_seller', 'make_admin']
+
+    def make_user(self, request, queryset):
+        queryset.update(role='user', is_staff=False)
+        self.message_user(request, f"{queryset.count()} ta foydalanuvchi → 👤 User qilindi.")
+    make_user.short_description = "👤 User qilish"
+
+    def make_seller(self, request, queryset):
+        queryset.update(role='seller', is_staff=False)
+        self.message_user(request, f"{queryset.count()} ta foydalanuvchi → 🏪 Seller qilindi.")
+    make_seller.short_description = "🏪 Seller qilish"
+
+    def make_admin(self, request, queryset):
+        queryset.update(role='admin', is_staff=True)
+        self.message_user(request, f"{queryset.count()} ta foydalanuvchi → 👑 Admin qilindi.")
+    make_admin.short_description = "👑 Admin qilish"
+
     fieldsets = UserAdmin.fieldsets + (
-        ('Qo\'shimcha', {'fields': ('phone', 'avatar', 'bio')}),
+        ("Qo'shimcha", {
+            'fields': ('phone', 'avatar', 'bio', 'role')   # ← role qo'shildi
+        }),
+    )
+    add_fieldsets = UserAdmin.add_fieldsets + (
+        ("Qo'shimcha", {
+            'fields': ('phone', 'role')
+        }),
     )
 
 
@@ -33,8 +62,8 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('name', 'category', 'price', 'stock', 'is_active', 'created_at')
-    list_filter = ('is_active', 'category')
+    list_display  = ('name', 'category', 'price', 'stock', 'is_active', 'created_at')
+    list_filter   = ('is_active', 'category')
     search_fields = ('name', 'description')
     prepopulated_fields = {'slug': ('name',)}
 
@@ -42,7 +71,7 @@ class ProductAdmin(admin.ModelAdmin):
 @admin.register(Comment)
 class CommentAdmin(admin.ModelAdmin):
     list_display = ('user', 'product', 'rating', 'created_at')
-    list_filter = ('rating',)
+    list_filter  = ('rating',)
 
 
 @admin.register(Cart)
@@ -54,7 +83,7 @@ class CartAdmin(admin.ModelAdmin):
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     list_display = ('id', 'user', 'status', 'total_price', 'created_at')
-    list_filter = ('status',)
+    list_filter  = ('status',)
     inlines = [OrderItemInline]
 
 

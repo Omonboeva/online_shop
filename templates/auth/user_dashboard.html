@@ -1,0 +1,410 @@
+{% extends 'base.html' %}
+{% block title %}UzBank — Mening Kartam{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ud-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
+  }
+  .ud-greeting { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; line-height: 1.15; }
+  .ud-greeting span { color: var(--c-accent2); }
+  .ud-date { font-size: .8rem; color: var(--c-muted); margin-top: .2rem; }
+
+  .ud-card-col { flex: 0 0 340px; max-width: 340px; }
+  @media (max-width: 768px) { .ud-card-col { flex: 0 0 100%; max-width: 100%; } }
+
+  .bank-card-3d { perspective: 1200px; }
+  .bank-card {
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+    border-radius: 20px; padding: 1.75rem;
+    color: #fff; position: relative; overflow: hidden;
+    box-shadow: 0 16px 48px rgba(10,16,50,.5);
+    transition: transform .35s ease, box-shadow .35s ease;
+    cursor: default;
+  }
+  .bank-card:hover {
+    transform: rotateY(-5deg) rotateX(3deg) scale(1.02);
+    box-shadow: 0 24px 60px rgba(10,16,50,.6);
+  }
+  .bank-card::before {
+    content: ''; position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,175,55,.2), transparent 70%);
+    pointer-events: none;
+  }
+  .bank-card::after {
+    content: ''; position: absolute; bottom: -50px; left: 30px;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: rgba(255,255,255,.03); pointer-events: none;
+  }
+  .bc-network {
+    position: absolute; top: 1.5rem; right: 1.5rem; z-index: 2;
+    display: flex; gap: -6px;
+  }
+  .bc-circle { width: 28px; height: 28px; border-radius: 50%; opacity: .85; }
+  .bc-circle:first-child { background: #D4AF37; margin-right: -10px; }
+  .bc-circle:last-child  { background: #E63946; }
+  .bc-chip {
+    width: 40px; height: 32px;
+    background: linear-gradient(135deg, #D4AF37, #C9972A);
+    border-radius: 7px; margin-bottom: 1.1rem;
+    box-shadow: 0 3px 8px rgba(0,0,0,.3);
+    position: relative; z-index: 1;
+  }
+  .bc-logo {
+    font-family: var(--font-display); font-size: .78rem; letter-spacing: .14em;
+    color: #D4AF37; text-transform: uppercase; margin-bottom: .85rem;
+    position: relative; z-index: 1; display: flex; align-items: center; gap: .5rem;
+  }
+  .bc-logo::before {
+    content: ''; width: 8px; height: 8px; border-radius: 50%;
+    background: #D4AF37; box-shadow: 0 0 8px #D4AF37;
+  }
+  .bc-number {
+    font-family: 'Courier New', monospace; font-size: 1.18rem; letter-spacing: .22em;
+    margin-bottom: 1.25rem; color: #fff; position: relative; z-index: 1;
+  }
+  .bc-footer { display: flex; justify-content: space-between; position: relative; z-index: 1; }
+  .bc-footer-item span   { font-size: .66rem; color: rgba(255,255,255,.5); display: block; margin-bottom: .12rem; }
+  .bc-footer-item strong { color: #fff; font-size: .88rem; }
+
+  .balance-pill {
+    margin-top: 1rem;
+    background: var(--c-surface); border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg); padding: 1.1rem 1.4rem;
+    text-align: center; box-shadow: var(--shadow-sm);
+  }
+  .balance-pill .bal-label { font-size: .72rem; color: var(--c-muted); letter-spacing: .07em; text-transform: uppercase; font-weight: 700; }
+  .balance-pill .bal-value { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--c-success); line-height: 1.15; }
+  .balance-pill .bal-currency { font-size: .9rem; color: var(--c-muted); }
+
+  .ud-actions { flex: 1; min-width: 0; }
+  .action-card {
+    background: var(--c-surface); border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg); padding: 1.5rem;
+    box-shadow: var(--shadow-sm); height: 100%;
+    transition: box-shadow .2s, transform .2s;
+  }
+  .action-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .action-card-title {
+    font-family: var(--font-display); font-size: .95rem; font-weight: 700;
+    display: flex; align-items: center; gap: .6rem; margin-bottom: 1.1rem;
+  }
+  .action-icon {
+    width: 36px; height: 36px; border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .icon-transfer { background: rgba(26,26,46,.08); color: var(--c-accent); }
+  .icon-deposit  { background: rgba(45,106,79,.1); color: var(--c-success); }
+  .ud-btn {
+    width: 100%; border: none; border-radius: var(--radius-md);
+    font-family: var(--font-body); font-weight: 600; font-size: .875rem;
+    padding: .7rem 1.25rem; cursor: pointer;
+    transition: background .15s, transform .1s, box-shadow .15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  }
+  .ud-btn-primary { background: var(--c-accent); color: #fff; }
+  .ud-btn-primary:hover { background: #2d2d50; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,26,46,.2); }
+  .ud-btn-success { background: var(--c-success); color: #fff; }
+  .ud-btn-success:hover { background: #1b4332; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(45,106,79,.25); }
+
+  .ud-history {
+    background: var(--c-surface); border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);
+    margin-top: 1.5rem;
+  }
+  .ud-history-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--c-border);
+  }
+  .ud-history-title {
+    font-family: var(--font-display); font-size: .95rem; font-weight: 700;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .tx-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .9rem 1.5rem; border-bottom: 1px solid var(--c-border);
+    transition: background .15s;
+  }
+  .tx-row:last-child { border-bottom: none; }
+  .tx-row:hover { background: var(--c-bg); }
+  .tx-icon {
+    width: 36px; height: 36px; border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .9rem; flex-shrink: 0; margin-right: .85rem;
+  }
+  .tx-out      { background: #FEE2E2; color: var(--c-danger); }
+  .tx-in       { background: #D4EDDA; color: var(--c-success); }
+  .tx-purchase { background: #FEF3C7; color: #B45309; }
+  .tx-info { flex: 1; min-width: 0; }
+  .tx-label { font-size: .875rem; font-weight: 600; margin: 0; }
+  .tx-sub   { font-size: .75rem; color: var(--c-muted); margin: .05rem 0 0; }
+  .tx-amount { text-align: right; flex-shrink: 0; padding-left: .75rem; }
+  .tx-amount .val  { font-family: var(--font-display); font-size: .95rem; font-weight: 700; }
+  .tx-amount .curr { font-size: .72rem; color: var(--c-muted); }
+  .out-val  { color: var(--c-danger) !important; }
+  .in-val   { color: var(--c-success) !important; }
+  .buy-val  { color: #B45309 !important; }
+  .tx-empty {
+    text-align: center; padding: 2.5rem 1rem; color: var(--c-muted); font-size: .875rem;
+  }
+  .ud-layout { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="ud-header">
+  <div>
+    <div class="ud-greeting">
+      Xush kelibsiz, <span>{{ card.user.username }}</span>!
+    </div>
+    <div class="ud-date">
+      <i class="bi bi-calendar3 me-1"></i>
+      {# ✅ TUZATILDI: "now"|date → {% now %} tag #}
+      Bugun: {% now "d F Y" %}
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'profile' %}" class="btn btn-outline-custom btn-sm">
+      <i class="bi bi-person-circle"></i> Profil
+    </a>
+    <a href="{% url 'product-list' %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-bag"></i> Xarid
+    </a>
+  </div>
+</div>
+
+<div class="ud-layout">
+
+  <!-- ══ BANK CARD + BALANCE ══ -->
+  <div class="ud-card-col">
+    <div class="bank-card-3d">
+      <div class="bank-card">
+        <div class="bc-network">
+          <div class="bc-circle"></div>
+          <div class="bc-circle"></div>
+        </div>
+        <div class="bc-chip"></div>
+        <div class="bc-logo">UzBank</div>
+        <div class="bc-number">{{ card.card_number }}</div>
+        <div class="bc-footer">
+          <div class="bc-footer-item">
+            <span>Karta egasi</span>
+            <strong>{{ card.user.username }}</strong>
+          </div>
+          <div class="bc-footer-item" style="text-align:right;">
+            <span>Bank</span>
+            <strong>UZBANK</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="balance-pill">
+      <div class="bal-label">Joriy balans</div>
+      <div class="bal-value">{{ card.balance|floatformat:0 }}
+        <span class="bal-currency">UZS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ACTIONS + HISTORY ══ -->
+  <div class="ud-actions">
+
+    <div class="row g-3 mb-0">
+      <div class="col-md-6">
+        <div class="action-card">
+          <div class="action-card-title">
+            <div class="action-icon icon-transfer"><i class="bi bi-send"></i></div>
+            Pul o'tkazish
+          </div>
+          <form method="POST" action="{% url 'user_dashboard' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="transfer" />
+            <div class="mb-3">
+              <label class="form-label">Qabul qiluvchi karta</label>
+              <input type="text" name="target" class="form-control"
+                     placeholder="8600XXXXXXXXXXXX" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Summa (UZS)</label>
+              <input type="number" name="amount" class="form-control"
+                     placeholder="0" min="1" required />
+            </div>
+            <button type="submit" class="ud-btn ud-btn-primary">
+              <i class="bi bi-arrow-right-circle"></i> Yuborish
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="action-card">
+          <div class="action-card-title">
+            <div class="action-icon icon-deposit"><i class="bi bi-wallet2"></i></div>
+            Hisobni to'ldirish
+          </div>
+          <form method="POST" action="{% url 'user_dashboard' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="deposit" />
+            <div class="mb-3">
+              <label class="form-label">To'ldirish summasi (UZS)</label>
+              <input type="number" name="amount" class="form-control"
+                     placeholder="0" min="1000" required />
+            </div>
+            <div class="mb-3" style="background:var(--c-bg);border:1px solid var(--c-border);
+                         border-radius:var(--radius-md);padding:.7rem 1rem;font-size:.8rem;color:var(--c-muted);">
+              <i class="bi bi-info-circle me-1"></i>
+              Joriy balans: <strong style="color:var(--c-success);">{{ card.balance|floatformat:0 }} UZS</strong>
+            </div>
+            <button type="submit" class="ud-btn ud-btn-success" style="margin-top:.75rem;">
+              <i class="bi bi-plus-circle"></i> To'ldirish
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TRANZAKSIYALAR TARIXI ══ -->
+    <div class="ud-history">
+      <div class="ud-history-head">
+        <div class="ud-history-title">
+          <i class="bi bi-clock-history" style="color:var(--c-accent2);"></i>
+          Tranzaksiyalar tarixi
+        </div>
+        <span class="badge-custom badge-processing">{{ transactions|length }} ta</span>
+      </div>
+
+      {% for t in transactions %}
+      <div class="tx-row">
+
+        {# ─── IKONKA ─── #}
+        {% if t.type == 'deposit' %}
+          <div class="tx-icon tx-in">
+            <i class="bi bi-arrow-down-left"></i>
+          </div>
+
+        {% elif t.type == 'purchase' %}
+          {# ✅ TUZATILDI: purchase — from_card bo'lsa chiqim, to_card bo'lsa kirim (seller uchun) #}
+          {% if t.from_card == card %}
+            <div class="tx-icon tx-purchase">
+              <i class="bi bi-cart-check"></i>
+            </div>
+          {% else %}
+            <div class="tx-icon tx-in">
+              <i class="bi bi-bag-check"></i>
+            </div>
+          {% endif %}
+
+        {% elif t.type == 'transfer' %}
+          {% if t.from_card == card %}
+            <div class="tx-icon tx-out">
+              <i class="bi bi-arrow-up-right"></i>
+            </div>
+          {% else %}
+            <div class="tx-icon tx-in">
+              <i class="bi bi-arrow-down-left"></i>
+            </div>
+          {% endif %}
+
+        {% else %}
+          <div class="tx-icon tx-in">
+            <i class="bi bi-arrow-left-right"></i>
+          </div>
+        {% endif %}
+
+        {# ─── MATN ─── #}
+        <div class="tx-info">
+          {% if t.type == 'deposit' %}
+            <p class="tx-label">Hisob to'ldirildi</p>
+            <p class="tx-sub"><i class="bi bi-calendar3 me-1"></i>{{ t.date|date:"d.m.Y | H:i" }}</p>
+
+          {% elif t.type == 'purchase' %}
+            {# ✅ TUZATILDI: kim xaridor, kim seller ekanligini farqlash #}
+            {% if t.from_card == card %}
+              <p class="tx-label">🛒 Xarid qilindi</p>
+              <p class="tx-sub">
+                {% if t.to_card %}
+                  <i class="bi bi-shop me-1"></i>Seller: {{ t.to_card.user.username }}
+                  &nbsp;|&nbsp;
+                {% endif %}
+                <i class="bi bi-calendar3 me-1"></i>{{ t.date|date:"d.m.Y | H:i" }}
+              </p>
+            {% else %}
+              <p class="tx-label">💰 Sotuv tushumi</p>
+              <p class="tx-sub">
+                {% if t.from_card %}
+                  <i class="bi bi-person me-1"></i>Xaridor: {{ t.from_card.user.username }}
+                  &nbsp;|&nbsp;
+                {% endif %}
+                <i class="bi bi-calendar3 me-1"></i>{{ t.date|date:"d.m.Y | H:i" }}
+              </p>
+            {% endif %}
+
+          {% elif t.type == 'transfer' %}
+            {% if t.from_card == card %}
+              <p class="tx-label">O'tkazma yuborildi</p>
+              <p class="tx-sub">
+                <i class="bi bi-arrow-right me-1"></i>
+                {% if t.to_card %}**** {{ t.to_card.card_number|slice:"-4:" }}{% endif %}
+                &nbsp;|&nbsp;
+                <i class="bi bi-calendar3 me-1"></i>{{ t.date|date:"d.m.Y | H:i" }}
+              </p>
+            {% else %}
+              <p class="tx-label">O'tkazma qabul qilindi</p>
+              <p class="tx-sub">
+                <i class="bi bi-arrow-left me-1"></i>
+                {% if t.from_card %}**** {{ t.from_card.card_number|slice:"-4:" }}{% endif %}
+                &nbsp;|&nbsp;
+                <i class="bi bi-calendar3 me-1"></i>{{ t.date|date:"d.m.Y | H:i" }}
+              </p>
+            {% endif %}
+
+          {% else %}
+            <p class="tx-label">{{ t.type|capfirst }}</p>
+            <p class="tx-sub"><i class="bi bi-calendar3 me-1"></i>{{ t.date|date:"d.m.Y | H:i" }}</p>
+          {% endif %}
+        </div>
+
+        {# ─── SUMMA ─── #}
+        <div class="tx-amount">
+          {% if t.type == 'deposit' %}
+            <div class="val in-val">+{{ t.amount|floatformat:0 }}</div>
+
+          {% elif t.type == 'purchase' %}
+            {# ✅ TUZATILDI: xaridor → minus, seller → plus #}
+            {% if t.from_card == card %}
+              <div class="val buy-val">−{{ t.amount|floatformat:0 }}</div>
+            {% else %}
+              <div class="val in-val">+{{ t.amount|floatformat:0 }}</div>
+            {% endif %}
+
+          {% elif t.type == 'transfer' %}
+            {% if t.from_card == card %}
+              <div class="val out-val">−{{ t.amount|floatformat:0 }}</div>
+            {% else %}
+              <div class="val in-val">+{{ t.amount|floatformat:0 }}</div>
+            {% endif %}
+
+          {% else %}
+            <div class="val">{{ t.amount|floatformat:0 }}</div>
+          {% endif %}
+          <div class="curr">UZS</div>
+        </div>
+
+      </div>
+      {% empty %}
+      <div class="tx-empty">
+        <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:.5rem;opacity:.3;"></i>
+        Hozircha hech qanday tranzaksiya mavjud emas
+      </div>
+      {% endfor %}
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

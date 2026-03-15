@@ -41,10 +41,9 @@
     font-size: 1.4rem;
     flex-shrink: 0;
   }
-  .stat-val { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; line-height:1; }
+  .stat-val  { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; line-height: 1; }
   .stat-label { font-size: .8rem; color: var(--c-muted); margin-top: .25rem; }
 
-  /* Table */
   .admin-table {
     background: var(--c-surface);
     border: 1px solid var(--c-border);
@@ -77,13 +76,14 @@
     border-radius: var(--radius-md);
     padding: .3rem .6rem;
     font-size: .8rem;
-    background: transparent;
+    background: var(--c-surface);
+    color: var(--c-text);
     cursor: pointer;
     outline: none;
+    transition: border-color .15s;
   }
   .status-select:focus { border-color: var(--c-accent); }
 
-  /* Filter tabs */
   .status-tabs { display: flex; gap: .5rem; flex-wrap: wrap; }
   .status-tab {
     padding: .35rem .85rem;
@@ -97,55 +97,90 @@
     text-decoration: none;
     transition: all .15s;
   }
-  .status-tab:hover { border-color: var(--c-accent); color: var(--c-accent); }
+  .status-tab:hover      { border-color: var(--c-accent); color: var(--c-accent); }
   .status-tab.active-tab { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container py-5">
-  <div class="page-header">
+
+  {# ── Ruxsat tekshiruvi — admin_orders view da ham tekshiriladi ── #}
+  {% if not user.is_authenticated %}
+  <div class="empty-state text-center py-5">
+    <div class="mb-3"><i class="bi bi-lock" style="font-size:3rem;color:var(--c-muted);"></i></div>
+    <h3>Kirish talab qilinadi</h3>
+    <a href="{% url 'login' %}" class="btn btn-primary mt-2">Kirish</a>
+  </div>
+
+  {% elif not user.is_staff and user.role != 'admin' %}
+  <div class="empty-state text-center py-5">
+    <div class="mb-3"><i class="bi bi-shield-x" style="font-size:3rem;color:var(--c-muted);"></i></div>
+    <h3>Ruxsat yo'q</h3>
+    <p style="color:var(--c-muted);">Bu sahifa faqat <strong>admin</strong> uchun.</p>
+    <a href="{% url 'product-list' %}" class="btn btn-outline-custom mt-2">
+      <i class="bi bi-arrow-left me-1"></i> Orqaga
+    </a>
+  </div>
+
+  {% else %}
+
+  <!-- Page Header -->
+  <div class="page-header mb-4">
     <div class="d-flex align-items-center gap-3">
       <div class="stat-icon" style="background:var(--c-accent-lt);">
-        <i class="bi bi-shield-check" style="color:var(--c-accent);"></i>
+        <i class="bi bi-shield-check" style="color:var(--c-accent);font-size:1.4rem;"></i>
       </div>
       <div>
-        <h1>Admin panel</h1>
-        <p>Buyurtmalar boshqaruvi</p>
+        <h1 class="mb-0">Admin panel</h1>
+        <p class="mb-0 mt-1" style="color:var(--c-muted);">Barcha buyurtmalar boshqaruvi</p>
       </div>
     </div>
   </div>
 
   <div class="row g-4">
 
-    <!-- Sidebar -->
+    <!-- ── Sidebar ── -->
     <div class="col-lg-2">
       <div class="admin-sidebar">
-        <div style="font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:.75rem;font-weight:700;">Menu</div>
+        <div style="font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+                    color:rgba(255,255,255,.5);margin-bottom:.75rem;font-weight:700;">
+          Menu
+        </div>
         <nav class="admin-nav">
+
           <a href="{% url 'admin-orders' %}" class="active">
             <i class="bi bi-receipt"></i> Buyurtmalar
           </a>
+
           <a href="/admin/store/product/">
             <i class="bi bi-box-seam"></i> Mahsulotlar
           </a>
+
           <a href="/admin/store/customuser/">
             <i class="bi bi-people"></i> Foydalanuvchilar
           </a>
+
           <a href="/admin/store/category/">
             <i class="bi bi-tags"></i> Kategoriyalar
           </a>
+
+          <a href="{% url 'seller-orders' %}">
+            <i class="bi bi-shop"></i> Seller panel
+          </a>
+
           <a href="/admin/">
             <i class="bi bi-grid"></i> Django Admin
           </a>
+
         </nav>
       </div>
     </div>
 
-    <!-- Main -->
+    <!-- ── Main ── -->
     <div class="col-lg-10">
 
-      <!-- Stats row -->
+      <!-- Stats -->
       <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
           <div class="stat-card">
@@ -193,23 +228,58 @@
         </div>
       </div>
 
+      <!-- Django messages -->
+      {% if messages %}
+      <div class="mb-3">
+        {% for msg in messages %}
+        <div class="alert alert-dismissible fade show
+                    {% if msg.tags == 'success' %}alert-success
+                    {% elif msg.tags == 'error' %}alert-danger
+                    {% else %}alert-info{% endif %}"
+             role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
       <!-- Filters -->
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
         <div class="status-tabs">
-          <a href="{% url 'admin-orders' %}" class="status-tab {% if not current_status %}active-tab{% endif %}">
+          <a href="{% url 'admin-orders' %}"
+             class="status-tab {% if not current_status %}active-tab{% endif %}">
             Hammasi ({{ stats.total }})
           </a>
-          <a href="?status=pending"    class="status-tab {% if current_status == 'pending' %}active-tab{% endif %}">Kutilmoqda</a>
-          <a href="?status=processing" class="status-tab {% if current_status == 'processing' %}active-tab{% endif %}">Jarayonda</a>
-          <a href="?status=shipped"    class="status-tab {% if current_status == 'shipped' %}active-tab{% endif %}">Yetkazilmoqda</a>
-          <a href="?status=delivered"  class="status-tab {% if current_status == 'delivered' %}active-tab{% endif %}">Yetkazildi</a>
-          <a href="?status=cancelled"  class="status-tab {% if current_status == 'cancelled' %}active-tab{% endif %}">Bekor</a>
+          <a href="?status=pending"
+             class="status-tab {% if current_status == 'pending' %}active-tab{% endif %}">
+            ⏳ Kutilmoqda
+          </a>
+          <a href="?status=processing"
+             class="status-tab {% if current_status == 'processing' %}active-tab{% endif %}">
+            ⚙️ Jarayonda
+          </a>
+          <a href="?status=shipped"
+             class="status-tab {% if current_status == 'shipped' %}active-tab{% endif %}">
+            🚚 Yetkazilmoqda
+          </a>
+          <a href="?status=delivered"
+             class="status-tab {% if current_status == 'delivered' %}active-tab{% endif %}">
+            ✅ Yetkazildi
+          </a>
+          <a href="?status=cancelled"
+             class="status-tab {% if current_status == 'cancelled' %}active-tab{% endif %}">
+            ❌ Bekor
+          </a>
         </div>
 
         <form method="GET" class="d-flex gap-2">
-          {% if current_status %}<input type="hidden" name="status" value="{{ current_status }}">{% endif %}
+          {% if current_status %}
+            <input type="hidden" name="status" value="{{ current_status }}">
+          {% endif %}
           <input type="text" name="search" class="form-control" style="width:220px;"
-                 placeholder="ID yoki foydalanuvchi…" value="{{ request.GET.search }}" />
+                 placeholder="ID yoki foydalanuvchi…"
+                 value="{{ request.GET.search }}" />
           <button type="submit" class="btn btn-outline-custom">
             <i class="bi bi-search"></i>
           </button>
@@ -234,96 +304,168 @@
           <tbody>
             {% for order in orders %}
             <tr>
-              <td><strong style="font-family:var(--font-display);">#{{ order.id }}</strong></td>
+
+              <!-- #ID -->
               <td>
-                <div style="font-weight:600;">{{ order.user.get_full_name|default:order.user.username }}</div>
-                <div style="font-size:.75rem;color:var(--c-muted);">@{{ order.user.username }}</div>
+                <strong style="font-family:var(--font-display);">#{{ order.id }}</strong>
               </td>
+
+              <!-- Foydalanuvchi -->
+              <td>
+                <div style="font-weight:600;">
+                  {{ order.user.get_full_name|default:order.user.username }}
+                </div>
+                <div style="font-size:.75rem;color:var(--c-muted);">@{{ order.user.username }}</div>
+                {% if order.user.phone %}
+                <div style="font-size:.72rem;color:var(--c-muted);">
+                  <i class="bi bi-telephone"></i> {{ order.user.phone }}
+                </div>
+                {% endif %}
+              </td>
+
+              <!-- Mahsulotlar (admin hammasini ko'radi) -->
               <td>
                 <div style="font-size:.8rem;">
                   {% for item in order.items.all|slice:":2" %}
-                  <div>{{ item.product_name|truncatechars:22 }} × {{ item.quantity }}</div>
+                  <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;"
+                       title="{{ item.product_name }}">
+                    {{ item.product_name|truncatechars:24 }} × {{ item.quantity }}
+                  </div>
                   {% endfor %}
                   {% if order.items.count > 2 %}
-                  <div style="color:var(--c-muted);">+ {{ order.items.count|add:"-2" }} ta yana</div>
+                  <div style="color:var(--c-muted);font-size:.75rem;">
+                    + {{ order.items.count|add:"-2" }} ta yana
+                  </div>
                   {% endif %}
                 </div>
               </td>
+
+              <!-- Manzil -->
               <td style="max-width:140px;">
-                <div style="font-size:.8rem;color:var(--c-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                <div style="font-size:.8rem;color:var(--c-muted);
+                            white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+                     title="{{ order.address }}">
                   {{ order.address }}
                 </div>
               </td>
+
+              <!-- Jami -->
               <td>
-                <span style="font-weight:700;color:var(--c-accent2);">{{ order.total_price|floatformat:0 }}</span>
+                <span style="font-weight:700;color:var(--c-accent2);">
+                  {{ order.total_price|floatformat:0 }}
+                </span>
                 <span style="font-size:.75rem;color:var(--c-muted);"> so'm</span>
               </td>
-              <td style="font-size:.8rem;color:var(--c-muted);">
-                {{ order.created_at|date:"d.m.Y" }}<br>{{ order.created_at|date:"H:i" }}
+
+              <!-- Sana -->
+              <td style="font-size:.8rem;color:var(--c-muted);white-space:nowrap;">
+                {{ order.created_at|date:"d.m.Y" }}<br>
+                {{ order.created_at|date:"H:i" }}
               </td>
+
+              <!-- Holat badge -->
               <td>
                 <span class="badge-custom badge-{{ order.status }}">
-                  {% if order.status == 'pending' %}Kutilmoqda
-                  {% elif order.status == 'processing' %}Jarayonda
-                  {% elif order.status == 'shipped' %}Yetkazilmoqda
-                  {% elif order.status == 'delivered' %}Yetkazildi
-                  {% elif order.status == 'cancelled' %}Bekor
+                  {% if order.status == 'pending' %}⏳ Kutilmoqda
+                  {% elif order.status == 'processing' %}⚙️ Jarayonda
+                  {% elif order.status == 'shipped' %}🚚 Yetkazilmoqda
+                  {% elif order.status == 'delivered' %}✅ Yetkazildi
+                  {% elif order.status == 'cancelled' %}❌ Bekor
                   {% endif %}
                 </span>
               </td>
+
+              <!-- Amal: status o'zgartirish
+                   order_status_update → order.status yangilanadi → DB da saqlanadi
+                   User order_detail/order_list ochganda yangi statusni ko'radi
+              -->
               <td>
-                <form method="POST" action="{% url 'order-status' order.pk %}" class="d-flex gap-1 align-items-center">
+                <form method="POST"
+                      action="{% url 'order-status' order.pk %}"
+                      class="d-flex gap-1 align-items-center">
                   {% csrf_token %}
-                  <select name="status" class="status-select" onchange="this.form.submit()">
-                    <option value="pending"    {% if order.status == 'pending' %}selected{% endif %}>Kutilmoqda</option>
-                    <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>Jarayonda</option>
-                    <option value="shipped"    {% if order.status == 'shipped' %}selected{% endif %}>Yetkazilmoqda</option>
-                    <option value="delivered"  {% if order.status == 'delivered' %}selected{% endif %}>Yetkazildi</option>
-                    <option value="cancelled"  {% if order.status == 'cancelled' %}selected{% endif %}>Bekor qilindi</option>
+                  <select name="status"
+                          class="status-select"
+                          onchange="this.form.submit()">
+                    <option value="pending"
+                      {% if order.status == 'pending' %}selected{% endif %}>
+                      ⏳ Kutilmoqda
+                    </option>
+                    <option value="processing"
+                      {% if order.status == 'processing' %}selected{% endif %}>
+                      ⚙️ Jarayonda
+                    </option>
+                    <option value="shipped"
+                      {% if order.status == 'shipped' %}selected{% endif %}>
+                      🚚 Yetkazilmoqda
+                    </option>
+                    <option value="delivered"
+                      {% if order.status == 'delivered' %}selected{% endif %}>
+                      ✅ Yetkazildi
+                    </option>
+                    <option value="cancelled"
+                      {% if order.status == 'cancelled' %}selected{% endif %}>
+                      ❌ Bekor qilindi
+                    </option>
                   </select>
-                  <a href="{% url 'order-detail' order.pk %}" class="btn btn-ghost btn-sm p-1" title="Ko'rish">
+
+                  <a href="{% url 'order-detail' order.pk %}"
+                     class="btn btn-ghost btn-sm p-1"
+                     title="Ko'rish">
                     <i class="bi bi-eye"></i>
                   </a>
                 </form>
               </td>
+
             </tr>
             {% empty %}
             <tr>
-              <td colspan="8" class="text-center py-5 text-muted-custom">
-                <i class="bi bi-inbox" style="font-size:2.5rem;display:block;margin-bottom:.75rem;"></i>
-                Buyurtmalar topilmadi
+              <td colspan="8" class="text-center py-5">
+                <i class="bi bi-inbox"
+                   style="font-size:2.5rem;display:block;margin-bottom:.75rem;color:var(--c-muted);"></i>
+                <span style="color:var(--c-muted);">Buyurtmalar topilmadi</span>
               </td>
             </tr>
             {% endfor %}
           </tbody>
         </table>
-      </div>
+      </div><!-- /admin-table -->
 
-      <!-- Pagination -->
+      <!-- Pagination — search parametri ham saqlanadi -->
       {% if orders.has_other_pages %}
       <div class="d-flex justify-content-center mt-4">
-        <div class="d-flex gap-1">
+        <div class="d-flex gap-1 flex-wrap">
+
           {% if orders.has_previous %}
-          <a href="?page={{ orders.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}"
-             class="filter-chip"><i class="bi bi-chevron-left"></i></a>
+          <a href="?page={{ orders.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}"
+             class="filter-chip">
+            <i class="bi bi-chevron-left"></i>
+          </a>
           {% endif %}
+
           {% for num in orders.paginator.page_range %}
             {% if orders.number == num %}
-            <span class="filter-chip active">{{ num }}</span>
+              <span class="filter-chip active">{{ num }}</span>
             {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
-            <a href="?page={{ num }}{% if current_status %}&status={{ current_status }}{% endif %}"
-               class="filter-chip">{{ num }}</a>
+              <a href="?page={{ num }}{% if current_status %}&status={{ current_status }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}"
+                 class="filter-chip">{{ num }}</a>
             {% endif %}
           {% endfor %}
+
           {% if orders.has_next %}
-          <a href="?page={{ orders.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}"
-             class="filter-chip"><i class="bi bi-chevron-right"></i></a>
+          <a href="?page={{ orders.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}"
+             class="filter-chip">
+            <i class="bi bi-chevron-right"></i>
+          </a>
           {% endif %}
+
         </div>
       </div>
       {% endif %}
 
-    </div><!-- /col -->
+    </div><!-- /col-lg-10 -->
   </div><!-- /row -->
+
+  {% endif %}{# end ruxsat #}
 </div>
 {% endblock %}

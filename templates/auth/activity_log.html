@@ -1,167 +1,326 @@
 {% extends 'base.html' %}
-{% block title %}Faollik tarixi{% endblock %}
+{% block title %}Faoliyat tarixi — ShopUz{% endblock %}
 
 {% block extra_css %}
 <style>
-    .activity-timeline { position: relative; }
-    .activity-timeline::before {
-        content: '';
-        position: absolute;
-        left: 23px; top: 0; bottom: 0;
-        width: 2px;
-        background: linear-gradient(to bottom, var(--accent), transparent);
-    }
-    .activity-item {
-        display: flex; gap: 1.2rem;
-        margin-bottom: 1rem;
-        position: relative;
-    }
-    .activity-dot {
-        width: 48px; height: 48px; border-radius: 50%;
-        background: var(--surface2);
-        border: 2px solid var(--border);
-        display: flex; align-items: center; justify-content: center;
-        font-size: 1.1rem; flex-shrink: 0;
-        z-index: 1;
-    }
-    .activity-dot.login    { border-color: var(--success); background: rgba(46,213,115,0.1); }
-    .activity-dot.logout   { border-color: var(--text-muted); }
-    .activity-dot.order    { border-color: var(--accent); background: rgba(108,99,255,0.1); }
-    .activity-dot.comment  { border-color: var(--warning); background: rgba(255,165,2,0.1); }
-    .activity-dot.wishlist { border-color: var(--accent2); background: rgba(255,101,132,0.1); }
-    .activity-dot.refund   { border-color: var(--danger); background: rgba(255,71,87,0.1); }
+  /* ═══════════════════════════
+     ACTIVITY LOG PAGE
+  ═══════════════════════════ */
+  .activity-wrap {
+    max-width: 860px; margin: 0 auto;
+  }
 
-    .activity-content {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 1rem 1.2rem;
-        flex: 1;
-        transition: border-color 0.2s;
-    }
-    .activity-content:hover { border-color: var(--accent); }
-    .activity-action { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.2rem; }
-    .activity-meta {
-        display: flex; gap: 1rem;
-        font-size: 0.8rem; color: var(--text-muted);
-    }
-    .filter-bar {
-        display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.5rem;
-    }
-    .filter-chip {
-        padding: 0.4rem 1rem;
-        border-radius: 20px;
-        border: 1px solid var(--border);
-        color: var(--text-muted);
-        font-size: 0.8rem; font-weight: 600;
-        text-decoration: none; transition: all 0.2s;
-    }
-    .filter-chip:hover, .filter-chip.active {
-        background: var(--accent); border-color: var(--accent); color: white;
-    }
-    .stats-row {
-        display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
-        margin-bottom: 2rem;
-    }
-    .stat-box {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 1.2rem;
-        text-align: center;
-    }
-    .stat-box .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); }
-    .stat-box .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; }
+  /* ── Filter bar ── */
+  .activity-filter {
+    display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+    background: var(--c-surface); border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem;
+    box-shadow: var(--shadow-sm); margin-bottom: 1.5rem;
+  }
+  .filter-label {
+    font-size: .7rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--c-muted); margin-right: .25rem;
+    white-space: nowrap;
+  }
+  .filter-chip {
+    background: var(--c-bg); border: 1.5px solid var(--c-border);
+    border-radius: 100px; padding: .3rem .85rem;
+    font-size: .78rem; font-weight: 600; color: var(--c-muted);
+    cursor: pointer; transition: all .15s; text-decoration: none;
+    display: inline-flex; align-items: center; gap: .3rem;
+    white-space: nowrap;
+  }
+  .filter-chip:hover { border-color: var(--c-accent); color: var(--c-accent); background: var(--c-accent-lt); }
+  .filter-chip.active { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+  .filter-chip.active:hover { background: #2d2d50; color: #fff; }
+
+  /* ── Timeline ── */
+  .timeline { position: relative; padding-left: 2.5rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: .9rem; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(to bottom, var(--c-border) 0%, transparent 100%);
+  }
+
+  .tl-group { margin-bottom: 2rem; }
+  .tl-date-label {
+    position: relative; font-size: .7rem; font-weight: 800;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--c-muted);
+    margin-bottom: .75rem; padding-left: .25rem;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .tl-date-label::before {
+    content: ''; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--c-border); position: absolute; left: -1.85rem; top: 50%;
+    transform: translateY(-50%); border: 2px solid var(--c-surface);
+    box-shadow: 0 0 0 2px var(--c-border);
+  }
+
+  .tl-item {
+    position: relative; background: var(--c-surface);
+    border: 1px solid var(--c-border); border-radius: var(--radius-md);
+    padding: .85rem 1.1rem; margin-bottom: .55rem;
+    display: flex; align-items: flex-start; gap: .85rem;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow .2s, transform .2s;
+    animation: fadeSlide .25s ease both;
+  }
+  .tl-item:hover { box-shadow: var(--shadow-md); transform: translateX(3px); }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateX(-8px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* stagger delay */
+  .tl-item:nth-child(1)  { animation-delay: .04s; }
+  .tl-item:nth-child(2)  { animation-delay: .07s; }
+  .tl-item:nth-child(3)  { animation-delay: .10s; }
+  .tl-item:nth-child(4)  { animation-delay: .13s; }
+  .tl-item:nth-child(5)  { animation-delay: .16s; }
+  .tl-item:nth-child(6)  { animation-delay: .19s; }
+  .tl-item:nth-child(7)  { animation-delay: .22s; }
+  .tl-item:nth-child(8)  { animation-delay: .25s; }
+
+  .tl-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--c-border); position: absolute;
+    left: -1.9rem; top: 1.1rem; border: 2px solid var(--c-surface);
+    box-shadow: 0 0 0 2px var(--c-border);
+  }
+
+  .tl-icon {
+    width: 36px; height: 36px; border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0; margin-top: .05rem;
+  }
+
+  /* icon color mappings */
+  .icon-login    { background: #EFF6FF; color: #2563EB; }
+  .icon-logout   { background: #F5F3FF; color: #7C3AED; }
+  .icon-register { background: #F0FDF4; color: #16A34A; }
+  .icon-order_create   { background: #FFF7ED; color: #EA580C; }
+  .icon-order_cancel   { background: #FFF1F2; color: #E11D48; }
+  .icon-comment        { background: #FEFCE8; color: #CA8A04; }
+  .icon-wishlist_add   { background: #FFF1F2; color: #E11D48; }
+  .icon-profile_update { background: #EFF6FF; color: #0284C7; }
+  .icon-password_change{ background: #F0FDF4; color: #059669; }
+  .icon-refund_request { background: #FFF7ED; color: #D97706; }
+  .icon-transfer       { background: #F0FDFA; color: #0D9488; }
+  .icon-deposit        { background: #F0FDF4; color: #16A34A; }
+  .icon-order_paid     { background: #F0FDF4; color: #15803D; }
+  .icon-pay_failed     { background: #FFF1F2; color: #BE123C; }
+
+  .tl-body { flex: 1; min-width: 0; }
+  .tl-action {
+    font-size: .88rem; font-weight: 700; color: var(--c-text);
+    margin-bottom: .15rem;
+  }
+  .tl-desc  { font-size: .8rem; color: var(--c-muted); line-height: 1.4; }
+  .tl-meta  {
+    display: flex; align-items: center; gap: .75rem; margin-top: .4rem;
+    flex-wrap: wrap;
+  }
+  .tl-time  { font-size: .72rem; color: var(--c-muted); display: flex; align-items: center; gap: .25rem; }
+  .tl-ip    {
+    font-size: .68rem; font-family: 'Courier New', monospace;
+    background: var(--c-bg); border: 1px solid var(--c-border);
+    border-radius: 4px; padding: .1rem .4rem;
+    color: var(--c-muted);
+  }
+
+  /* ── Stats strip ── */
+  .activity-stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: .75rem; margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--c-surface); border: 1px solid var(--c-border);
+    border-radius: var(--radius-md); padding: .9rem 1rem;
+    box-shadow: var(--shadow-sm); text-align: center;
+  }
+  .stat-card .stat-val { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: 1; }
+  .stat-card .stat-lbl { font-size: .7rem; color: var(--c-muted); margin-top: .2rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+
+  /* ── Pagination ── */
+  .pag-wrap { display: flex; justify-content: center; gap: .35rem; margin-top: 1.75rem; flex-wrap: wrap; }
+  .pag-btn {
+    width: 36px; height: 36px; border-radius: var(--radius-md);
+    border: 1.5px solid var(--c-border); background: var(--c-surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .82rem; font-weight: 600; cursor: pointer; color: var(--c-text);
+    text-decoration: none; transition: all .15s;
+  }
+  .pag-btn:hover { border-color: var(--c-accent); color: var(--c-accent); background: var(--c-accent-lt); }
+  .pag-btn.active { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+  .pag-btn.disabled { opacity: .35; pointer-events: none; }
+
+  /* ── Empty ── */
+  .act-empty {
+    text-align: center; padding: 4rem 2rem; color: var(--c-muted);
+  }
+  .act-empty i { font-size: 3.5rem; opacity: .18; display: block; margin-bottom: 1rem; }
+  .act-empty p { font-size: .9rem; }
+
+  @media (max-width: 576px) {
+    .timeline { padding-left: 1.75rem; }
+    .tl-item { padding: .7rem .85rem; gap: .6rem; }
+    .tl-icon { width: 30px; height: 30px; font-size: .85rem; border-radius: 8px; }
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1 class="page-title">📊 <span>Faollik tarixi</span></h1>
-    <a href="{% url 'profile' %}" class="btn btn-outline">
-        <i class="fas fa-user"></i> Profil
+<div class="activity-wrap">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Faoliyat <span>tarixi</span></h1>
+      <p>
+        {% if is_admin_view and target_user %}
+          {{ target_user.username }} foydalanuvchisining barcha amallari
+        {% else %}
+          Hisobingizdagi barcha harakatlar ro'yxati
+        {% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      {% if is_admin_view %}
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-custom btn-sm">
+          <i class="bi bi-arrow-left"></i> Admin panel
+        </a>
+      {% else %}
+        <a href="{% url 'profile' %}" class="btn btn-outline-custom btn-sm">
+          <i class="bi bi-arrow-left"></i> Profil
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Stats -->
+  {% if stats %}
+  <div class="activity-stats">
+    <div class="stat-card">
+      <div class="stat-val">{{ stats.total }}</div>
+      <div class="stat-lbl">Jami amal</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:#EA580C;">{{ stats.orders }}</div>
+      <div class="stat-lbl">Buyurtmalar</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:#0D9488;">{{ stats.transfers }}</div>
+      <div class="stat-lbl">O'tkazmalar</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:#2563EB;">{{ stats.logins }}</div>
+      <div class="stat-lbl">Kirishlar</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Filter chips -->
+  <div class="activity-filter">
+    <span class="filter-label"><i class="bi bi-funnel me-1"></i>Filtr:</span>
+    <a href="?{% if is_admin_view %}user_id={{ target_user.id }}&{% endif %}action=all{% if request.GET.page %}&page={{ request.GET.page }}{% endif %}"
+       class="filter-chip {% if not request.GET.action or request.GET.action == 'all' %}active{% endif %}">
+      Barchasi
     </a>
-</div>
-
-<!-- Statistika -->
-<div class="stats-row">
-    <div class="stat-box">
-        <div class="stat-num">{{ logs|length }}</div>
-        <div class="stat-label">Jami amallar</div>
-    </div>
-    <div class="stat-box">
-        <div class="stat-num" style="color:var(--success);">
-            {{ logs|length }}
-        </div>
-        <div class="stat-label">So'nggi 50 ta</div>
-    </div>
-    <div class="stat-box">
-        <div class="stat-num" style="color:var(--accent2);">
-            {% with logs.0.created_at as last %}
-            {% if last %}{{ last|date:"d.m" }}{% else %}—{% endif %}
-            {% endwith %}
-        </div>
-        <div class="stat-label">Oxirgi faollik</div>
-    </div>
-    <div class="stat-box">
-        <div class="stat-num" style="color:var(--warning);">
-            {{ request.user.date_joined|date:"d.m.Y"|slice:":5" }}
-        </div>
-        <div class="stat-label">Ro'yxat sanasi</div>
-    </div>
-</div>
-
-<!-- Filter -->
-<div class="filter-bar">
-    <a href="{% url 'activity-log' %}" class="filter-chip {% if not current_action %}active{% endif %}">Barchasi</a>
-    {% for code, label in action_choices %}
-    <a href="?action={{ code }}" class="filter-chip {% if current_action == code %}active{% endif %}">{{ label }}</a>
+    {% for key, label in action_choices %}
+    <a href="?{% if is_admin_view %}user_id={{ target_user.id }}&{% endif %}action={{ key }}"
+       class="filter-chip {% if request.GET.action == key %}active{% endif %}">
+      {{ label }}
+    </a>
     {% endfor %}
-</div>
+  </div>
 
-<!-- Timeline -->
-<div class="activity-timeline">
-    {% for log in logs %}
-    <div class="activity-item">
-        <div class="activity-dot
-            {% if 'login' in log.action %}login
-            {% elif 'order' in log.action %}order
-            {% elif 'comment' in log.action %}comment
-            {% elif 'wishlist' in log.action %}wishlist
-            {% elif 'refund' in log.action %}refund
-            {% elif 'logout' in log.action %}logout
-            {% endif %}">
-            {% if log.action == 'login' %}🔑
-            {% elif log.action == 'logout' %}🚪
-            {% elif log.action == 'register' %}📝
-            {% elif log.action == 'order_create' %}🛒
-            {% elif log.action == 'order_cancel' %}❌
-            {% elif log.action == 'comment' %}💬
-            {% elif log.action == 'wishlist_add' %}❤️
-            {% elif log.action == 'profile_update' %}👤
-            {% elif log.action == 'password_change' %}🔒
-            {% elif log.action == 'refund_request' %}↩️
-            {% else %}⚡{% endif %}
+  <!-- Timeline -->
+  {% if grouped_logs %}
+  <div class="timeline">
+    {% for date_label, items in grouped_logs.items %}
+    <div class="tl-group">
+      <div class="tl-date-label">{{ date_label }}</div>
+
+      {% for log in items %}
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+
+        <!-- Icon -->
+        <div class="tl-icon icon-{{ log.action }}">
+          {% if log.action == 'login' %}           <i class="bi bi-box-arrow-in-right"></i>
+          {% elif log.action == 'logout' %}         <i class="bi bi-box-arrow-right"></i>
+          {% elif log.action == 'register' %}       <i class="bi bi-person-plus"></i>
+          {% elif log.action == 'order_create' %}   <i class="bi bi-cart-check"></i>
+          {% elif log.action == 'order_cancel' %}   <i class="bi bi-x-circle"></i>
+          {% elif log.action == 'comment' %}        <i class="bi bi-chat-text"></i>
+          {% elif log.action == 'wishlist_add' %}   <i class="bi bi-heart-fill"></i>
+          {% elif log.action == 'profile_update' %} <i class="bi bi-person-check"></i>
+          {% elif log.action == 'password_change' %}<i class="bi bi-shield-lock"></i>
+          {% elif log.action == 'refund_request' %} <i class="bi bi-arrow-counterclockwise"></i>
+          {% elif log.action == 'transfer' %}       <i class="bi bi-send"></i>
+          {% elif log.action == 'deposit' %}        <i class="bi bi-wallet2"></i>
+          {% elif log.action == 'order_paid' %}     <i class="bi bi-check-circle"></i>
+          {% elif log.action == 'pay_failed' %}     <i class="bi bi-exclamation-circle"></i>
+          {% else %}                                <i class="bi bi-clock-history"></i>
+          {% endif %}
         </div>
-        <div class="activity-content">
-            <div class="activity-action">{{ log.get_action_display }}</div>
-            {% if log.description %}
-            <div style="font-size:0.88rem; color:var(--text-muted); margin-top:0.2rem;">{{ log.description }}</div>
+
+        <div class="tl-body">
+          <div class="tl-action">{{ log.get_action_display }}</div>
+          {% if log.description %}
+          <div class="tl-desc">{{ log.description }}</div>
+          {% endif %}
+          <div class="tl-meta">
+            <span class="tl-time">
+              <i class="bi bi-clock" style="font-size:.65rem;"></i>
+              {{ log.created_at|date:"H:i" }}
+            </span>
+            {% if log.ip_address %}
+            <span class="tl-ip"><i class="bi bi-globe2" style="font-size:.6rem;margin-right:2px;"></i>{{ log.ip_address }}</span>
             {% endif %}
-            <div class="activity-meta" style="margin-top:0.5rem;">
-                <span><i class="fas fa-clock"></i> {{ log.created_at|date:"d.m.Y H:i" }}</span>
-                {% if log.ip_address %}
-                <span><i class="fas fa-globe"></i> {{ log.ip_address }}</span>
-                {% endif %}
-            </div>
+          </div>
         </div>
-    </div>
-    {% empty %}
-    <div class="empty-state">
-        <i class="fas fa-history"></i>
-        <h3>Faollik tarixi bo'sh</h3>
-        <p>Hali hech qanday amal qayd etilmagan</p>
+      </div>
+      {% endfor %}
     </div>
     {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="pag-wrap">
+    {% if page_obj.has_previous %}
+    <a class="pag-btn" href="?page={{ page_obj.previous_page_number }}{% if request.GET.action %}&action={{ request.GET.action }}{% endif %}{% if is_admin_view %}&user_id={{ target_user.id }}{% endif %}">
+      <i class="bi bi-chevron-left"></i>
+    </a>
+    {% else %}
+    <span class="pag-btn disabled"><i class="bi bi-chevron-left"></i></span>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+      {% if page_obj.number == num %}
+        <span class="pag-btn active">{{ num }}</span>
+      {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+        <a class="pag-btn" href="?page={{ num }}{% if request.GET.action %}&action={{ request.GET.action }}{% endif %}{% if is_admin_view %}&user_id={{ target_user.id }}{% endif %}">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+    <a class="pag-btn" href="?page={{ page_obj.next_page_number }}{% if request.GET.action %}&action={{ request.GET.action }}{% endif %}{% if is_admin_view %}&user_id={{ target_user.id }}{% endif %}">
+      <i class="bi bi-chevron-right"></i>
+    </a>
+    {% else %}
+    <span class="pag-btn disabled"><i class="bi bi-chevron-right"></i></span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="act-empty">
+    <i class="bi bi-clock-history"></i>
+    <h5>Hech qanday faoliyat topilmadi</h5>
+    <p>Bu foydalanuvchi uchun hali hech qanday amal qayd etilmagan.</p>
+  </div>
+  {% endif %}
+
 </div>
 {% endblock %}

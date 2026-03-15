@@ -1,107 +1,279 @@
 {% extends 'base.html' %}
-{% block title %}Manzillarim{% endblock %}
+{% block title %}Manzillarim — ShopUz{% endblock %}
 
 {% block extra_css %}
 <style>
-    .addresses-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 1.2rem;
-    }
-    .address-card {
-        background: var(--surface);
-        border: 2px solid var(--border);
-        border-radius: var(--radius);
-        padding: 1.4rem;
-        position: relative;
-        transition: all 0.2s;
-    }
-    .address-card:hover { border-color: var(--accent); }
-    .address-card.default { border-color: var(--accent); }
-    .default-badge {
-        position: absolute; top: 1rem; right: 1rem;
-        background: var(--accent);
-        color: white; font-size: 0.7rem;
-        padding: 3px 10px; border-radius: 20px; font-weight: 700;
-    }
-    .address-icon {
-        width: 48px; height: 48px; border-radius: 12px;
-        background: linear-gradient(135deg, var(--accent), var(--accent2));
-        display: flex; align-items: center; justify-content: center;
-        font-size: 1.4rem; margin-bottom: 1rem;
-    }
-    .address-title { font-weight: 800; font-size: 1.1rem; margin-bottom: 0.2rem; }
-    .address-name { font-weight: 600; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
-    .address-detail { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; }
-    .address-detail i { width: 16px; color: var(--accent); }
-    .address-actions { display:flex; gap:0.5rem; margin-top:1.2rem; flex-wrap:wrap; }
+  /* ══════════════════════════════════════
+     ADDRESS LIST PAGE
+  ══════════════════════════════════════ */
+
+  .addr-wrap { max-width: 960px; margin: 0 auto; }
+
+  /* ── Grid ── */
+  .addr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.1rem;
+  }
+
+  /* ── Card ── */
+  .addr-card {
+    background: var(--c-surface);
+    border: 1.5px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow .22s, transform .22s, border-color .22s;
+    box-shadow: var(--shadow-sm);
+    animation: cardIn .3s ease both;
+  }
+  .addr-card:nth-child(1) { animation-delay: .05s; }
+  .addr-card:nth-child(2) { animation-delay: .10s; }
+  .addr-card:nth-child(3) { animation-delay: .15s; }
+  .addr-card:nth-child(4) { animation-delay: .20s; }
+  @keyframes cardIn {
+    from { opacity:0; transform:translateY(12px); }
+    to   { opacity:1; transform:none; }
+  }
+  .addr-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-3px);
+    border-color: rgba(26,26,46,.2);
+  }
+  .addr-card.is-default {
+    border-color: var(--c-accent);
+    background: linear-gradient(160deg, #fff 70%, #f0f1ff 100%);
+  }
+  .addr-card.is-default:hover { border-color: var(--c-accent); }
+
+  /* accent stripe */
+  .addr-card::before {
+    content: '';
+    position: absolute; top:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, var(--c-accent), #4f46e5);
+    opacity: 0; transition: opacity .22s;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .addr-card:hover::before,
+  .addr-card.is-default::before { opacity: 1; }
+
+  /* ── Default badge ── */
+  .addr-badge {
+    position: absolute; top: 1.1rem; right: 1.1rem;
+    background: var(--c-accent);
+    color: #fff; font-size: .64rem; font-weight: 800;
+    letter-spacing: .07em; text-transform: uppercase;
+    padding: .2rem .65rem; border-radius: 100px;
+    display: flex; align-items: center; gap: .25rem;
+  }
+
+  /* ── Icon ── */
+  .addr-icon {
+    width: 44px; height: 44px; border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: .9rem;
+    background: var(--c-bg); border: 1.5px solid var(--c-border);
+  }
+  .addr-card.is-default .addr-icon {
+    background: var(--c-accent-lt); border-color: rgba(26,26,46,.12);
+  }
+
+  /* ── Text ── */
+  .addr-title {
+    font-family: var(--font-display); font-size: 1rem; font-weight: 700;
+    margin-bottom: .15rem; color: var(--c-text);
+  }
+  .addr-fullname {
+    font-size: .8rem; font-weight: 600; color: var(--c-muted);
+    margin-bottom: .75rem;
+  }
+  .addr-detail {
+    font-size: .8rem; color: var(--c-muted); line-height: 1.85;
+  }
+  .addr-detail-row {
+    display: flex; align-items: flex-start; gap: .45rem;
+  }
+  .addr-detail-row i {
+    font-size: .8rem; color: var(--c-accent); margin-top: .15rem; flex-shrink:0;
+  }
+
+  /* ── Divider ── */
+  .addr-sep {
+    border: none; border-top: 1px solid var(--c-border);
+    margin: 1.1rem 0 .9rem;
+  }
+
+  /* ── Action buttons ── */
+  .addr-actions { display: flex; gap: .45rem; flex-wrap: wrap; }
+
+  .addr-btn {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-size: .76rem; font-weight: 600; padding: .38rem .8rem;
+    border-radius: var(--radius-md); border: 1.5px solid var(--c-border);
+    background: var(--c-surface); color: var(--c-muted);
+    cursor: pointer; text-decoration: none;
+    transition: all .15s; white-space: nowrap;
+  }
+  .addr-btn:hover { color: var(--c-text); border-color: #bbb; background: var(--c-bg); }
+
+  .addr-btn-edit:hover {
+    background: var(--c-accent-lt); border-color: var(--c-accent);
+    color: var(--c-accent);
+  }
+  .addr-btn-default:hover {
+    background: #f0fdf4; border-color: #22c55e; color: #15803d;
+  }
+  .addr-btn-delete:hover {
+    background: #fff1f2; border-color: var(--c-danger); color: var(--c-danger);
+  }
+
+  /* ── Add card ── */
+  .addr-add-card {
+    border: 2px dashed var(--c-border); border-radius: var(--radius-lg);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2.25rem 1.5rem; text-align: center;
+    cursor: pointer; text-decoration: none;
+    color: var(--c-muted);
+    transition: border-color .2s, color .2s, background .2s;
+    min-height: 200px;
+    animation: cardIn .3s .25s ease both;
+  }
+  .addr-add-card:hover {
+    border-color: var(--c-accent); color: var(--c-accent);
+    background: var(--c-accent-lt);
+  }
+  .addr-add-icon {
+    width: 48px; height: 48px; border-radius: var(--radius-md);
+    border: 2px dashed currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: .75rem;
+    transition: transform .2s;
+  }
+  .addr-add-card:hover .addr-add-icon { transform: scale(1.1) rotate(5deg); }
+  .addr-add-label { font-size: .85rem; font-weight: 700; }
+  .addr-add-sub   { font-size: .75rem; margin-top: .2rem; opacity: .7; }
+
+  /* ── Empty state ── */
+  .addr-empty {
+    text-align: center; padding: 5rem 2rem; color: var(--c-muted);
+  }
+  .addr-empty i { font-size: 3.5rem; opacity: .15; display: block; margin-bottom: 1rem; }
+  .addr-empty h3 { font-size: 1.3rem; margin-bottom: .4rem; color: var(--c-text); }
+
+  @media (max-width: 480px) {
+    .addr-grid { grid-template-columns: 1fr; }
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1 class="page-title">📍 <span>Manzillarim</span></h1>
+<div class="addr-wrap">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Mening <span>manzillarim</span></h1>
+      <p>Yetkazib berish uchun saqlangan manzillar</p>
+    </div>
     <a href="{% url 'address-create' %}" class="btn btn-primary">
-        <i class="fas fa-plus"></i> Yangi manzil
+      <i class="bi bi-plus-lg"></i> Yangi manzil
     </a>
-</div>
+  </div>
 
-{% if addresses %}
-<div class="addresses-grid">
+  {% if addresses %}
+  <div class="addr-grid">
+
     {% for addr in addresses %}
-    <div class="address-card {% if addr.is_default %}default{% endif %}">
-        {% if addr.is_default %}
-        <span class="default-badge">✓ Asosiy</span>
+    <div class="addr-card {% if addr.is_default %}is-default{% endif %}">
+
+      {% if addr.is_default %}
+      <span class="addr-badge">
+        <i class="bi bi-check-circle-fill"></i> Asosiy
+      </span>
+      {% endif %}
+
+      <!-- Icon -->
+      <div class="addr-icon">
+        {% if 'Uy' in addr.title or 'uy' in addr.title %}🏠
+        {% elif 'Ish' in addr.title or 'ish' in addr.title %}🏢
+        {% elif 'Ota' in addr.title or 'ona' in addr.title %}👨‍👩‍👦
+        {% else %}📍{% endif %}
+      </div>
+
+      <!-- Info -->
+      <div class="addr-title">{{ addr.title }}</div>
+      <div class="addr-fullname">{{ addr.full_name }}</div>
+
+      <div class="addr-detail">
+        <div class="addr-detail-row">
+          <i class="bi bi-telephone"></i>
+          <span>{{ addr.phone }}</span>
+        </div>
+        <div class="addr-detail-row">
+          <i class="bi bi-building"></i>
+          <span>{{ addr.city }}{% if addr.district %}, {{ addr.district }}{% endif %}</span>
+        </div>
+        <div class="addr-detail-row">
+          <i class="bi bi-geo-alt"></i>
+          <span>{{ addr.street }}</span>
+        </div>
+        {% if addr.zip_code %}
+        <div class="addr-detail-row">
+          <i class="bi bi-mailbox"></i>
+          <span>{{ addr.zip_code }}</span>
+        </div>
         {% endif %}
+      </div>
 
-        <div class="address-icon">
-            {% if 'Uy' in addr.title %}🏠
-            {% elif 'Ish' in addr.title %}🏢
-            {% else %}📍{% endif %}
-        </div>
+      <hr class="addr-sep">
 
-        <div class="address-title">{{ addr.title }}</div>
-        <div class="address-name">{{ addr.full_name }}</div>
+      <!-- Actions -->
+      <div class="addr-actions">
+        <a href="{% url 'address-edit' addr.pk %}" class="addr-btn addr-btn-edit">
+          <i class="bi bi-pencil"></i> Tahrirlash
+        </a>
 
-        <div class="address-detail">
-            <div><i class="fas fa-phone"></i> {{ addr.phone }}</div>
-            <div><i class="fas fa-city"></i> {{ addr.city }}{% if addr.district %}, {{ addr.district }}{% endif %}</div>
-            <div><i class="fas fa-map-marker-alt"></i> {{ addr.street }}</div>
-            {% if addr.zip_code %}
-            <div><i class="fas fa-mail-bulk"></i> {{ addr.zip_code }}</div>
-            {% endif %}
-        </div>
+        {% if not addr.is_default %}
+        <form method="post" action="{% url 'address-default' addr.pk %}" style="display:contents;">
+          {% csrf_token %}
+          <button type="submit" class="addr-btn addr-btn-default">
+            <i class="bi bi-check2-circle"></i> Asosiy
+          </button>
+        </form>
+        <form method="post" action="{% url 'address-delete' addr.pk %}" style="display:contents;"
+              onsubmit="return confirm('Bu manzilni o\'chirishni tasdiqlaysizmi?')">
+          {% csrf_token %}
+          <button type="submit" class="addr-btn addr-btn-delete">
+            <i class="bi bi-trash3"></i>
+          </button>
+        </form>
+        {% endif %}
+      </div>
 
-        <div class="address-actions">
-            <a href="{% url 'address-edit' addr.pk %}" class="btn btn-outline btn-sm">
-                <i class="fas fa-edit"></i> Tahrirlash
-            </a>
-            {% if not addr.is_default %}
-            <form action="{% url 'address-default' addr.pk %}" method="post">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-sm" style="background:rgba(108,99,255,0.1); color:var(--accent);">
-                    <i class="fas fa-check"></i> Asosiy qilish
-                </button>
-            </form>
-            <form action="{% url 'address-delete' addr.pk %}" method="post" onsubmit="return confirm('O\'chirilsinmi?')">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-sm" style="background:rgba(255,71,87,0.1); color:var(--danger);">
-                    <i class="fas fa-trash"></i>
-                </button>
-            </form>
-            {% endif %}
-        </div>
     </div>
     {% endfor %}
-</div>
-{% else %}
-<div class="empty-state">
-    <i class="fas fa-map-marker-alt"></i>
-    <h3>Manzil yo'q</h3>
-    <p>Buyurtma berish uchun manzil qo'shing</p>
-    <a href="{% url 'address-create' %}" class="btn btn-primary" style="margin-top:1.5rem">
-        <i class="fas fa-plus"></i> Manzil qo'shish
+
+    <!-- Add new card -->
+    <a href="{% url 'address-create' %}" class="addr-add-card">
+      <div class="addr-add-icon"><i class="bi bi-plus-lg"></i></div>
+      <div class="addr-add-label">Manzil qo'shish</div>
+      <div class="addr-add-sub">Yangi yetkazib berish manzilini saqlang</div>
     </a>
+
+  </div>
+
+  {% else %}
+  <div class="addr-empty">
+    <i class="bi bi-geo-alt"></i>
+    <h3>Hali manzil yo'q</h3>
+    <p>Buyurtma berish uchun kamida bitta manzil qo'shing</p>
+    <a href="{% url 'address-create' %}" class="btn btn-primary" style="margin-top:1.5rem;">
+      <i class="bi bi-plus-lg"></i> Birinchi manzilni qo'shish
+    </a>
+  </div>
+  {% endif %}
+
 </div>
-{% endif %}
 {% endblock %}

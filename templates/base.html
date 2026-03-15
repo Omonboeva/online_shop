@@ -5,19 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}ShopUz{% endblock %}</title>
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
-
-  <!-- Bootstrap 5 -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <!-- Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
 
   <style>
-    /* ═══════════════════════════════════════════
-       DESIGN TOKENS
-    ═══════════════════════════════════════════ */
     :root {
       --c-bg:        #F8F7F4;
       --c-surface:   #FFFFFF;
@@ -30,444 +23,219 @@
       --c-success:   #2D6A4F;
       --c-warning:   #E9C46A;
       --c-danger:    #E63946;
-
-      --radius-sm:  6px;
-      --radius-md:  12px;
-      --radius-lg:  20px;
-      --radius-xl:  32px;
-
+      --bank-bg:      #0D1117;
+      --bank-surface: #111827;
+      --bank-card:    #1E2840;
+      --bank-border:  rgba(255,255,255,.07);
+      --bank-accent:  #06B6D4;
+      --bank-gold:    #D4AF37;
+      --bank-text:    #F0F4FC;
+      --bank-muted:   #94A3B8;
+      --radius-sm: 6px; --radius-md: 12px; --radius-lg: 20px; --radius-xl: 32px;
       --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
       --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
       --shadow-lg: 0 12px 40px rgba(0,0,0,.12), 0 4px 12px rgba(0,0,0,.06);
-
       --font-display: 'Syne', sans-serif;
       --font-body:    'DM Sans', sans-serif;
-      --navbar-h:     70px;
+      --navbar-h: 70px;
     }
-
-    /* ═══════════════════════════════════════════
-       BASE
-    ═══════════════════════════════════════════ */
     *, *::before, *::after { box-sizing: border-box; }
-
     body {
-      font-family: var(--font-body);
-      background: var(--c-bg);
-      color: var(--c-text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      font-size: 15px;
-      line-height: 1.6;
+      font-family: var(--font-body); background: var(--c-bg); color: var(--c-text);
+      min-height: 100vh; display: flex; flex-direction: column; font-size: 15px; line-height: 1.6;
     }
-
-    h1,h2,h3,h4,h5,h6 {
-      font-family: var(--font-display);
-      font-weight: 700;
-      letter-spacing: -.02em;
-    }
-
+    h1,h2,h3,h4,h5,h6 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.02em; }
     a { color: inherit; text-decoration: none; }
     a:hover { color: var(--c-accent2); }
-
     main { flex: 1; padding-top: var(--navbar-h); }
 
-    /* ═══════════════════════════════════════════
-       NAVBAR
-    ═══════════════════════════════════════════ */
     .navbar {
-      height: var(--navbar-h);
-      background: rgba(248,247,244,.95) !important;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--c-border);
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 1000;
+      height: var(--navbar-h); background: rgba(248,247,244,.95) !important;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--c-border); position: fixed;
+      top: 0; left: 0; right: 0; z-index: 1000;
     }
-
     .navbar-brand {
-      font-family: var(--font-display);
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: -.04em;
-      color: var(--c-text) !important;
+      font-family: var(--font-display); font-size: 1.4rem; font-weight: 800;
+      letter-spacing: -.04em; color: var(--c-text) !important;
     }
     .navbar-brand span { color: var(--c-accent2); }
-
     .nav-link {
-      font-size: .875rem;
-      font-weight: 500;
-      color: var(--c-muted) !important;
-      padding: .4rem .8rem !important;
-      border-radius: var(--radius-sm);
-      transition: background .15s, color .15s;
-      display: flex; align-items: center; gap: .35rem;
+      font-size: .875rem; font-weight: 500; color: var(--c-muted) !important;
+      padding: .4rem .8rem !important; border-radius: var(--radius-sm);
+      transition: background .15s, color .15s; display: flex; align-items: center; gap: .35rem;
     }
-    .nav-link:hover, .nav-link.active {
-      background: var(--c-accent-lt);
-      color: var(--c-accent) !important;
-    }
-
-    /* ── Icon buttons ── */
+    .nav-link:hover, .nav-link.active { background: var(--c-accent-lt); color: var(--c-accent) !important; }
     .nav-icon-btn {
-      position: relative;
-      width: 40px; height: 40px;
-      border-radius: var(--radius-md);
+      position: relative; width: 40px; height: 40px; border-radius: var(--radius-md);
       display: flex; align-items: center; justify-content: center;
-      background: var(--c-surface);
-      border: 1px solid var(--c-border);
-      color: var(--c-text);
-      font-size: 1.05rem;
-      transition: box-shadow .2s, transform .2s, color .2s, background .2s;
-      text-decoration: none;
-      flex-shrink: 0;
+      background: var(--c-surface); border: 1px solid var(--c-border); color: var(--c-text);
+      font-size: 1.05rem; transition: box-shadow .2s, transform .2s, color .2s, background .2s;
+      text-decoration: none; flex-shrink: 0;
     }
-    .nav-icon-btn:hover {
-      box-shadow: var(--shadow-md);
-      transform: translateY(-1px);
-      color: var(--c-accent2);
-    }
-    .nav-icon-btn.active {
-      background: var(--c-accent);
-      border-color: var(--c-accent);
-      color: #fff !important;
-    }
-
+    .nav-icon-btn:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); color: var(--c-accent2); }
+    .nav-icon-btn.active { background: var(--c-accent); border-color: var(--c-accent); color: #fff !important; }
     .cart-badge {
-      position: absolute;
-      top: -5px; right: -5px;
-      background: var(--c-accent2);
-      color: #fff;
-      font-size: .6rem;
-      font-weight: 700;
-      width: 18px; height: 18px;
-      border-radius: 50%;
+      position: absolute; top: -5px; right: -5px; background: var(--c-accent2);
+      color: #fff; font-size: .6rem; font-weight: 700; width: 18px; height: 18px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--c-bg);
+    }
+    .nav-notif-badge {
+      position: absolute; top: -5px; right: -5px;
+      background: var(--c-accent2); color: #fff;
+      font-size: .55rem; font-weight: 800;
+      min-width: 18px; height: 18px; padding: 0 4px;
+      border-radius: 100px;
       display: flex; align-items: center; justify-content: center;
       border: 2px solid var(--c-bg);
     }
+    .nav-role-badge {
+      font-size: .65rem; font-weight: 700; padding: .15rem .5rem; border-radius: 100px;
+      letter-spacing: .04em; flex-shrink: 0;
+    }
+    .nav-role-admin  { background: #FEE2E2; color: #991B1B; }
+    .nav-role-seller { background: #D1FAE5; color: #065F46; }
+    .nav-role-user   { background: #EEF0FF; color: #1A1A2E; }
 
-    /* ── Search ── */
     .search-wrap { max-width: 360px; width: 100%; }
     .search-wrap .input-group-text {
-      background: var(--c-surface);
-      border: 1.5px solid var(--c-border);
-      border-right: none;
-      border-radius: var(--radius-md) 0 0 var(--radius-md);
+      background: var(--c-surface); border: 1.5px solid var(--c-border);
+      border-right: none; border-radius: var(--radius-md) 0 0 var(--radius-md);
     }
     .search-wrap .form-control {
-      border: 1.5px solid var(--c-border);
-      border-left: none;
+      border: 1.5px solid var(--c-border); border-left: none;
       border-radius: 0 var(--radius-md) var(--radius-md) 0;
-      background: var(--c-surface);
-      font-size: .875rem;
+      background: var(--c-surface); font-size: .875rem;
     }
-    .search-wrap .form-control:focus {
-      border-color: var(--c-accent);
-      box-shadow: none;
-    }
-
-    /* ── Dropdown ── */
+    .search-wrap .form-control:focus { border-color: var(--c-accent); box-shadow: none; }
     .nav-dropdown-menu {
-      border-radius: var(--radius-md) !important;
-      border: 1px solid var(--c-border) !important;
-      box-shadow: var(--shadow-lg) !important;
-      min-width: 210px;
-      padding: .4rem;
+      border-radius: var(--radius-md) !important; border: 1px solid var(--c-border) !important;
+      box-shadow: var(--shadow-lg) !important; min-width: 220px; padding: .4rem;
     }
     .nav-dropdown-menu .dropdown-item {
-      border-radius: var(--radius-sm);
-      font-size: .875rem;
-      padding: .5rem .75rem;
-      color: var(--c-text);
-      display: flex; align-items: center; gap: .5rem;
+      border-radius: var(--radius-sm); font-size: .875rem; padding: .5rem .75rem;
+      color: var(--c-text); display: flex; align-items: center; gap: .5rem;
       transition: background .15s, color .15s;
     }
-    .nav-dropdown-menu .dropdown-item:hover {
-      background: var(--c-accent-lt);
-      color: var(--c-accent);
-    }
-    .nav-dropdown-menu .dropdown-item.text-danger:hover {
-      background: #FEE2E2;
-      color: var(--c-danger) !important;
-    }
-    .nav-dropdown-menu .dropdown-divider {
-      border-color: var(--c-border);
-      margin: .3rem .5rem;
-    }
+    .nav-dropdown-menu .dropdown-item:hover { background: var(--c-accent-lt); color: var(--c-accent); }
+    .nav-dropdown-menu .dropdown-item.text-danger:hover { background: #FEE2E2; color: var(--c-danger) !important; }
+    /* ★ activity item uchun maxsus stil */
+    .nav-dropdown-menu .dropdown-item.nav-dd-activity { color: #7C3AED; }
+    .nav-dropdown-menu .dropdown-item.nav-dd-activity:hover { background: rgba(124,58,237,.08); color: #7C3AED; }
+    .nav-dropdown-menu .dropdown-divider { border-color: var(--c-border); margin: .3rem .5rem; }
     .nav-user-info {
-      font-size: .72rem; color: var(--c-muted);
-      padding: .4rem .75rem .1rem;
-      font-weight: 700; letter-spacing: .06em;
-      text-transform: uppercase;
+      font-size: .72rem; color: var(--c-muted); padding: .4rem .75rem .1rem;
+      font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
     }
 
-    /* ═══════════════════════════════════════════
-       BUTTONS
-    ═══════════════════════════════════════════ */
     .btn {
-      font-family: var(--font-body);
-      font-weight: 500;
-      border-radius: var(--radius-md);
-      padding: .55rem 1.25rem;
-      font-size: .875rem;
-      transition: all .2s;
-      display: inline-flex; align-items: center; gap: .4rem;
-      cursor: pointer;
+      font-family: var(--font-body); font-weight: 500; border-radius: var(--radius-md);
+      padding: .55rem 1.25rem; font-size: .875rem; transition: all .2s;
+      display: inline-flex; align-items: center; gap: .4rem; cursor: pointer;
     }
-    .btn-primary {
-      background: var(--c-accent); color: #fff !important; border: none;
-    }
-    .btn-primary:hover {
-      background: #2d2d50; box-shadow: var(--shadow-md);
-      transform: translateY(-1px); color: #fff;
-    }
-    .btn-danger-custom {
-      background: var(--c-accent2); color: #fff !important; border: none;
-    }
-    .btn-danger-custom:hover {
-      background: #c1121f; box-shadow: var(--shadow-md); transform: translateY(-1px);
-    }
-    .btn-success-custom {
-      background: #2D6A4F; color: #fff !important; border: none;
-    }
-    .btn-success-custom:hover {
-      background: #1b4332; box-shadow: var(--shadow-md); transform: translateY(-1px);
-    }
-    .btn-outline-custom {
-      background: transparent; color: var(--c-text);
-      border: 1.5px solid var(--c-border);
-    }
-    .btn-outline-custom:hover {
-      border-color: var(--c-accent); color: var(--c-accent);
-      background: var(--c-accent-lt);
-    }
-    .btn-ghost {
-      background: transparent; color: var(--c-muted); border: none; padding: .4rem .8rem;
-    }
+    .btn-primary { background: var(--c-accent); color: #fff !important; border: none; }
+    .btn-primary:hover { background: #2d2d50; box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .btn-danger-custom { background: var(--c-accent2); color: #fff !important; border: none; }
+    .btn-danger-custom:hover { background: #c1121f; box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .btn-success-custom { background: #2D6A4F; color: #fff !important; border: none; }
+    .btn-success-custom:hover { background: #1b4332; box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .btn-outline-custom { background: transparent; color: var(--c-text); border: 1.5px solid var(--c-border); }
+    .btn-outline-custom:hover { border-color: var(--c-accent); color: var(--c-accent); background: var(--c-accent-lt); }
+    .btn-ghost { background: transparent; color: var(--c-muted); border: none; padding: .4rem .8rem; }
     .btn-ghost:hover { color: var(--c-accent2); }
-    .btn-icon-sq {
-      width: 36px; height: 36px; padding: 0;
-      justify-content: center; border-radius: var(--radius-sm);
-    }
 
-    /* ═══════════════════════════════════════════
-       CARDS
-    ═══════════════════════════════════════════ */
     .card-custom {
-      background: var(--c-surface);
-      border: 1px solid var(--c-border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-      transition: box-shadow .25s, transform .25s;
+      background: var(--c-surface); border: 1px solid var(--c-border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+      overflow: hidden; transition: box-shadow .25s, transform .25s;
     }
-    .card-custom:hover {
-      box-shadow: var(--shadow-md);
-      transform: translateY(-2px);
-    }
-    .card-body-p { padding: 1.25rem 1.5rem; }
+    .card-custom:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
 
-    /* ═══════════════════════════════════════════
-       BADGES
-    ═══════════════════════════════════════════ */
     .badge-custom {
       font-family: var(--font-body); font-size: .72rem; font-weight: 600;
-      padding: .3em .8em; border-radius: 100px;
-      letter-spacing: .02em; display: inline-block;
+      padding: .3em .8em; border-radius: 100px; letter-spacing: .02em; display: inline-block;
     }
     .badge-pending    { background: #FFF3CD; color: #856404; }
     .badge-processing { background: #CCE5FF; color: #004085; }
     .badge-shipped    { background: #D1ECF1; color: #0C5460; }
     .badge-delivered  { background: #D4EDDA; color: #155724; }
     .badge-cancelled  { background: #F8D7DA; color: #721C24; }
-    .badge-approved   { background: #D4EDDA; color: #155724; }
-    .badge-rejected   { background: #F8D7DA; color: #721C24; }
-    .badge-completed  { background: var(--c-accent-lt); color: var(--c-accent); }
 
-    /* ═══════════════════════════════════════════
-       FORM
-    ═══════════════════════════════════════════ */
     .form-control, .form-select {
-      border: 1.5px solid var(--c-border);
-      border-radius: var(--radius-md);
-      padding: .6rem 1rem;
-      font-size: .9rem;
-      font-family: var(--font-body);
-      background: var(--c-surface);
-      color: var(--c-text);
+      border: 1.5px solid var(--c-border); border-radius: var(--radius-md);
+      padding: .6rem 1rem; font-size: .9rem; font-family: var(--font-body);
+      background: var(--c-surface); color: var(--c-text);
       transition: border-color .2s, box-shadow .2s;
     }
-    .form-control:focus, .form-select:focus {
-      border-color: var(--c-accent);
-      box-shadow: 0 0 0 3px rgba(26,26,46,.08);
-      outline: none;
-    }
+    .form-control:focus, .form-select:focus { border-color: var(--c-accent); box-shadow: 0 0 0 3px rgba(26,26,46,.08); outline: none; }
     .form-control::placeholder { color: var(--c-muted); }
-    .form-label {
-      font-size: .78rem; font-weight: 700;
-      letter-spacing: .06em; text-transform: uppercase;
-      color: var(--c-muted); margin-bottom: .4rem;
-    }
+    .form-label { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-muted); margin-bottom: .4rem; }
 
-    /* ═══════════════════════════════════════════
-       ALERTS — floating toasts
-    ═══════════════════════════════════════════ */
     .alerts-fixed {
-      position: fixed;
-      top: calc(var(--navbar-h) + .75rem);
-      right: 1rem;
-      z-index: 9999;
-      display: flex; flex-direction: column; gap: .5rem;
-      max-width: 360px; width: 100%;
-      pointer-events: none;
+      position: fixed; top: calc(var(--navbar-h) + .75rem); right: 1rem; z-index: 9999;
+      display: flex; flex-direction: column; gap: .5rem; max-width: 360px; width: 100%; pointer-events: none;
     }
     .alert-toast {
-      pointer-events: all;
-      display: flex; align-items: center; gap: .6rem;
-      padding: .8rem 1.1rem;
-      border-radius: var(--radius-md);
-      font-size: .875rem; font-weight: 500;
-      box-shadow: var(--shadow-md);
-      animation: slideInRight .3s ease;
-      border-left: 3px solid transparent;
+      pointer-events: all; display: flex; align-items: center; gap: .6rem;
+      padding: .8rem 1.1rem; border-radius: var(--radius-md); font-size: .875rem; font-weight: 500;
+      box-shadow: var(--shadow-md); animation: slideInRight .3s ease; border-left: 3px solid transparent;
     }
-    @keyframes slideInRight {
-      from { transform: translateX(110%); opacity: 0; }
-      to   { transform: translateX(0);    opacity: 1; }
-    }
+    @keyframes slideInRight { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     .alert-toast.success { background:#F0FDF4; border-left-color:#22C55E; color:#15803D; }
-    .alert-toast.error,
-    .alert-toast.danger  { background:#FFF1F2; border-left-color:var(--c-accent2); color:#9F1239; }
+    .alert-toast.error, .alert-toast.danger { background:#FFF1F2; border-left-color:var(--c-accent2); color:#9F1239; }
     .alert-toast.warning { background:#FFFBEB; border-left-color:#F59E0B; color:#92400E; }
     .alert-toast.info    { background:#EFF6FF; border-left-color:#3B82F6; color:#1D4ED8; }
-    .alert-close {
-      margin-left: auto; background: none; border: none;
-      cursor: pointer; opacity: .45; font-size: 1rem;
-      color: inherit; padding: 0; line-height: 1; transition: opacity .15s;
-    }
+    .alert-close { margin-left: auto; background: none; border: none; cursor: pointer; opacity: .45; font-size: 1rem; color: inherit; padding: 0; line-height: 1; transition: opacity .15s; }
     .alert-close:hover { opacity: 1; }
 
-    /* ═══════════════════════════════════════════
-       PAGE HEADER
-    ═══════════════════════════════════════════ */
     .page-header {
-      padding: 1.75rem 0 1.25rem;
-      border-bottom: 1px solid var(--c-border);
-      margin-bottom: 2rem;
-      display: flex; align-items: flex-end;
-      justify-content: space-between;
-      gap: 1rem; flex-wrap: wrap;
+      padding: 1.75rem 0 1.25rem; border-bottom: 1px solid var(--c-border); margin-bottom: 2rem;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     }
     .page-header h1 { font-size: 1.85rem; margin: 0; line-height: 1.2; }
     .page-header h1 span { color: var(--c-accent2); }
     .page-header p  { color: var(--c-muted); margin: .25rem 0 0; font-size: .875rem; }
 
-    /* ═══════════════════════════════════════════
-       TABLE
-    ═══════════════════════════════════════════ */
     .table-custom { width: 100%; border-collapse: collapse; }
-    .table-custom th, .table-custom td {
-      padding: 1rem 1.25rem; text-align: left;
-      border-bottom: 1px solid var(--c-border); font-size: .875rem;
-    }
-    .table-custom th {
-      color: var(--c-muted); font-weight: 700;
-      font-size: .72rem; text-transform: uppercase;
-      letter-spacing: .06em; background: var(--c-bg);
-    }
+    .table-custom th, .table-custom td { padding: 1rem 1.25rem; text-align: left; border-bottom: 1px solid var(--c-border); font-size: .875rem; }
+    .table-custom th { color: var(--c-muted); font-weight: 700; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; background: var(--c-bg); }
     .table-custom tr:hover td { background: #FAF9F6; }
     .table-custom tr:last-child td { border-bottom: none; }
 
-    /* ═══════════════════════════════════════════
-       EMPTY STATE
-    ═══════════════════════════════════════════ */
-    .empty-state {
-      text-align: center; padding: 5rem 2rem; color: var(--c-muted);
-    }
-    .empty-state .empty-icon {
-      width: 80px; height: 80px;
-      background: var(--c-bg);
-      border: 2px dashed var(--c-border);
-      border-radius: var(--radius-xl);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2rem; margin: 0 auto 1.25rem;
-    }
+    .empty-state { text-align: center; padding: 5rem 2rem; color: var(--c-muted); }
+    .empty-state .empty-icon { width: 80px; height: 80px; background: var(--c-bg); border: 2px dashed var(--c-border); border-radius: var(--radius-xl); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.25rem; }
     .empty-state h3 { font-size: 1.3rem; margin-bottom: .4rem; color: var(--c-text); }
 
-    /* ═══════════════════════════════════════════
-       MISC
-    ═══════════════════════════════════════════ */
     .divider { border-top: 1px solid var(--c-border); margin: 1.25rem 0; }
-    .section-label {
-      font-size: .7rem; font-weight: 700;
-      letter-spacing: .12em; text-transform: uppercase; color: var(--c-muted);
-    }
-    .star-rating { color: #FBBF24; }
-    .skeleton {
-      background: linear-gradient(90deg,#EDE9E3 25%,#F4F1ED 50%,#EDE9E3 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.5s infinite;
-      border-radius: var(--radius-md);
-    }
-    @keyframes shimmer { to { background-position: -200% 0; } }
+    .section-label { font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--c-muted); }
+    .star-rating { color: var(--c-warning); }
 
-    /* ═══════════════════════════════════════════
-       FOOTER
-    ═══════════════════════════════════════════ */
-    .footer {
-      background: var(--c-accent);
-      color: rgba(255,255,255,.6);
-      padding: 2.5rem 0;
-      font-size: .85rem;
-      margin-top: auto;
-    }
+    .footer { background: var(--c-accent); color: rgba(255,255,255,.6); padding: 2.5rem 0; font-size: .85rem; margin-top: auto; }
     .footer a { color: rgba(255,255,255,.5); transition: color .2s; }
     .footer a:hover { color: #fff; }
-    .footer-brand {
-      font-family: var(--font-display);
-      font-weight: 800; font-size: 1.3rem; color: #fff;
-    }
+    .footer-brand { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; color: #fff; }
     .footer-brand span { color: var(--c-accent2); }
-    .footer-links {
-      list-style: none; padding: 0; margin: 0;
-      display: flex; flex-wrap: wrap; gap: .4rem 1.25rem;
-    }
+    .footer-links { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
 
-    /* ═══════════════════════════════════════════
-       SCROLL TOP
-    ═══════════════════════════════════════════ */
     #scroll-top {
-      position: fixed; bottom: 1.5rem; left: 1.5rem;
-      width: 40px; height: 40px;
-      background: var(--c-accent); color: #fff;
-      border-radius: var(--radius-md);
+      position: fixed; bottom: 1.5rem; left: 1.5rem; width: 40px; height: 40px;
+      background: var(--c-accent); color: #fff; border-radius: var(--radius-md);
       display: none; align-items: center; justify-content: center;
-      cursor: pointer; box-shadow: var(--shadow-md);
-      z-index: 500; transition: background .2s, transform .2s;
+      cursor: pointer; box-shadow: var(--shadow-md); z-index: 500; transition: background .2s, transform .2s;
     }
     #scroll-top:hover { background: var(--c-accent2); transform: translateY(-2px); }
     #scroll-top.show  { display: flex; }
 
-    /* ═══════════════════════════════════════════
-       RESPONSIVE
-    ═══════════════════════════════════════════ */
-    @media (max-width: 991px) {
-      .search-wrap { max-width: 100%; margin: .5rem 0; }
-    }
-    @media (max-width: 576px) {
-      .page-header { flex-direction: column; align-items: flex-start; }
-      .page-header h1 { font-size: 1.5rem; }
-    }
+    @media (max-width: 991px) { .search-wrap { max-width: 100%; margin: .5rem 0; } }
+    @media (max-width: 576px) { .page-header { flex-direction: column; align-items: flex-start; } .page-header h1 { font-size: 1.5rem; } }
   </style>
 
   {% block extra_css %}{% endblock %}
 </head>
 <body>
 
-<!-- ═══════════════════════════════════════════
-     NAVBAR
-═══════════════════════════════════════════ -->
+<!-- ═══ NAVBAR ═══ -->
 <nav class="navbar navbar-expand-lg">
   <div class="container">
 
@@ -480,20 +248,16 @@
 
     <div class="collapse navbar-collapse" id="navMenu">
 
-      <!-- Search -->
-      <form class="mx-auto search-wrap d-flex align-items-center"
-            method="GET" action="{% url 'product-list' %}">
+      <form class="mx-auto search-wrap d-flex align-items-center" method="GET" action="{% url 'product-list' %}">
         <div class="input-group">
           <span class="input-group-text">
-            <i class="bi bi-search" style="font-size:.82rem; color:var(--c-muted);"></i>
+            <i class="bi bi-search" style="font-size:.82rem;color:var(--c-muted);"></i>
           </span>
-          <input type="text" name="search" class="form-control"
-                 placeholder="Mahsulot qidiring…"
+          <input type="text" name="search" class="form-control" placeholder="Mahsulot qidiring…"
                  value="{{ request.GET.search|default:'' }}" />
         </div>
       </form>
 
-      <!-- Nav -->
       <ul class="navbar-nav ms-auto align-items-center gap-1 mt-2 mt-lg-0">
 
         <li class="nav-item">
@@ -503,49 +267,112 @@
           </a>
         </li>
 
-        <!-- Taqqoslash -->
-        <li class="nav-item">
-          <a class="nav-icon-btn {% if request.resolver_match.url_name == 'compare' %}active{% endif %}"
-             href="{% url 'compare' %}" title="Taqqoslash">
-            <i class="bi bi-arrow-left-right"></i>
-          </a>
-        </li>
-
         {% if user.is_authenticated %}
 
-          <!-- Wishlist -->
-          <li class="nav-item">
-            <a class="nav-icon-btn {% if request.resolver_match.url_name == 'wishlist' %}active{% endif %}"
-               href="{% url 'wishlist' %}" title="Wishlist">
-              <i class="bi bi-heart"></i>
-            </a>
-          </li>
+          {# ══ USER ══ #}
+          {% if user.role == 'user' %}
+            <li class="nav-item">
+              <a class="nav-icon-btn {% if request.resolver_match.url_name == 'compare' %}active{% endif %}"
+                 href="{% url 'compare' %}" title="Taqqoslash">
+                <i class="bi bi-arrow-left-right"></i>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-icon-btn {% if request.resolver_match.url_name == 'wishlist' %}active{% endif %}"
+                 href="{% url 'wishlist' %}" title="Wishlist">
+                <i class="bi bi-heart"></i>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-icon-btn {% if request.resolver_match.url_name == 'cart' %}active{% endif %}"
+                 href="{% url 'cart' %}" title="Savat">
+                <i class="bi bi-bag"></i>
+                {% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+              </a>
+            </li>
 
-          <!-- Savat -->
-          <li class="nav-item">
-            <a class="nav-icon-btn {% if request.resolver_match.url_name == 'cart' %}active{% endif %}"
-               href="{% url 'cart' %}" title="Savat">
-              <i class="bi bi-bag"></i>
-              {% if cart_count %}
-              <span class="cart-badge">{{ cart_count }}</span>
-              {% endif %}
-            </a>
-          </li>
+          {# ══ SELLER ══ #}
+          {% elif user.role == 'seller' %}
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'seller-orders' %}active{% endif %}"
+                 href="{% url 'seller-orders' %}">
+                <i class="bi bi-receipt"></i> Buyurtmalar
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'product-create' %}active{% endif %}"
+                 href="{% url 'product-create' %}">
+                <i class="bi bi-plus-circle"></i> Qo'shish
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-icon-btn {% if request.resolver_match.url_name == 'seller-refunds' %}active{% endif %}"
+                 href="{% url 'seller-refunds' %}" title="Qaytarish so'rovlari">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                {% if pending_refunds_count %}
+                <span class="nav-notif-badge">{{ pending_refunds_count }}</span>
+                {% endif %}
+              </a>
+            </li>
 
-          <!-- Profil dropdown -->
+          {# ══ ADMIN ══ #}
+          {% elif user.role == 'admin' or user.is_staff %}
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'seller-orders' %}active{% endif %}"
+                 href="{% url 'seller-orders' %}">
+                <i class="bi bi-receipt"></i> Buyurtmalar
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'product-create' %}">
+                <i class="bi bi-plus-circle"></i> Mahsulot
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+                 href="{% url 'admin-dashboard' %}" style="color:var(--c-accent2) !important;">
+                <i class="bi bi-speedometer2"></i> Admin
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-icon-btn {% if request.resolver_match.url_name == 'seller-refunds' %}active{% endif %}"
+                 href="{% url 'seller-refunds' %}" title="Refund so'rovlari">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                {% if pending_refunds_count %}
+                <span class="nav-notif-badge">{{ pending_refunds_count }}</span>
+                {% endif %}
+              </a>
+            </li>
+          {% endif %}
+
+          <!-- ══ PROFIL DROPDOWN (barchaga) ══ -->
           <li class="nav-item dropdown ms-1">
-            <a class="nav-icon-btn" href="#"
-               data-bs-toggle="dropdown" aria-expanded="false" title="Profil">
+            <a class="nav-icon-btn" href="#" data-bs-toggle="dropdown" aria-expanded="false">
               <i class="bi bi-person"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end nav-dropdown-menu mt-2">
-              <li><div class="nav-user-info">{{ user.username }}</div></li>
+              <li>
+                <div class="nav-user-info d-flex align-items-center gap-2">
+                  {{ user.username }}
+                  {% if user.role == 'admin' or user.is_staff %}
+                    <span class="nav-role-badge nav-role-admin">👑 Admin</span>
+                  {% elif user.role == 'seller' %}
+                    <span class="nav-role-badge nav-role-seller">🏪 Seller</span>
+                  {% else %}
+                    <span class="nav-role-badge nav-role-user">👤 User</span>
+                  {% endif %}
+                </div>
+              </li>
               <li><hr class="dropdown-divider"></li>
+
               <li>
                 <a class="dropdown-item" href="{% url 'profile' %}">
                   <i class="bi bi-person-circle"></i> Profil
                 </a>
               </li>
+
+              {# ── USER dropdown ── #}
+              {% if user.role == 'user' %}
               <li>
                 <a class="dropdown-item" href="{% url 'order-list' %}">
                   <i class="bi bi-receipt"></i> Buyurtmalarim
@@ -557,24 +384,87 @@
                 </a>
               </li>
               <li>
-                <a class="dropdown-item" href="{% url 'activity-log' %}">
-                  <i class="bi bi-clock-history"></i> Faollik tarixi
-                </a>
-              </li>
-
-              {% if user.is_staff %}
-              <li><hr class="dropdown-divider"></li>
-              <li>
-                <a class="dropdown-item" href="{% url 'admin-orders' %}">
-                  <i class="bi bi-shield-check"></i> Buyurtmalar (Admin)
+                <a class="dropdown-item" href="{% url 'recently-viewed' %}">
+                  <i class="bi bi-clock-history"></i> Ko'rilganlar
                 </a>
               </li>
               <li>
-                <a class="dropdown-item" href="{% url 'admin-refunds' %}">
-                  <i class="bi bi-arrow-counterclockwise"></i> Qaytarishlar
+                <a class="dropdown-item" href="{% url 'user_dashboard' %}" style="color:var(--bank-accent);">
+                  <i class="bi bi-credit-card"></i> UzBank
                 </a>
               </li>
               {% endif %}
+
+              {# ── SELLER dropdown ── #}
+              {% if user.role == 'seller' %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item" href="{% url 'seller-orders' %}">
+                  <i class="bi bi-receipt"></i> Buyurtmalar
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{% url 'product-create' %}">
+                  <i class="bi bi-plus-circle"></i> Mahsulot qo'shish
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{% url 'product-list' %}">
+                  <i class="bi bi-grid"></i> Mahsulotlarim
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{% url 'seller-refunds' %}"
+                   style="color:var(--c-success);">
+                  <i class="bi bi-arrow-counterclockwise"></i> Refund so'rovlari
+                  {% if pending_refunds_count %}
+                  <span style="background:#ef4444;color:#fff;font-size:.6rem;font-weight:800;
+                               padding:.1rem .45rem;border-radius:100px;margin-left:auto;">
+                    {{ pending_refunds_count }}
+                  </span>
+                  {% endif %}
+                </a>
+              </li>
+              {% endif %}
+
+              {# ── ADMIN dropdown ── #}
+              {% if user.role == 'admin' or user.is_staff %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item" href="{% url 'seller-orders' %}">
+                  <i class="bi bi-receipt"></i> Buyurtmalar
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{% url 'admin-dashboard' %}" style="color:var(--c-accent2);">
+                  <i class="bi bi-speedometer2"></i> Admin panel
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{% url 'product-create' %}">
+                  <i class="bi bi-plus-circle"></i> Mahsulot qo'shish
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{% url 'seller-refunds' %}" style="color:var(--c-accent2);">
+                  <i class="bi bi-arrow-counterclockwise"></i> Refund so'rovlari
+                  {% if pending_refunds_count %}
+                  <span style="background:#ef4444;color:#fff;font-size:.6rem;font-weight:800;
+                               padding:.1rem .45rem;border-radius:100px;margin-left:auto;">
+                    {{ pending_refunds_count }}
+                  </span>
+                  {% endif %}
+                </a>
+              </li>
+              {% endif %}
+
+              <!-- ★ FAOLIYAT TARIXI — barcha 3 rolda ko'rinadi ★ -->
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item nav-dd-activity" href="{% url 'activity-log' %}">
+                  <i class="bi bi-activity"></i> Faoliyat tarixi
+                </a>
+              </li>
 
               <li><hr class="dropdown-divider"></li>
               <li>
@@ -589,7 +479,13 @@
           </li>
 
         {% else %}
-
+          {# ── Tizimga kirmagan ── #}
+          <li class="nav-item">
+            <a class="nav-icon-btn {% if request.resolver_match.url_name == 'compare' %}active{% endif %}"
+               href="{% url 'compare' %}" title="Taqqoslash">
+              <i class="bi bi-arrow-left-right"></i>
+            </a>
+          </li>
           <li class="nav-item ms-1">
             <a href="{% url 'login' %}" class="btn btn-outline-custom btn-sm">
               <i class="bi bi-box-arrow-in-right"></i> Kirish
@@ -600,17 +496,14 @@
               <i class="bi bi-person-plus"></i> Ro'yxat
             </a>
           </li>
-
         {% endif %}
+
       </ul>
     </div>
   </div>
 </nav>
 
-
-<!-- ═══════════════════════════════════════════
-     DJANGO MESSAGES
-═══════════════════════════════════════════ -->
+<!-- ═══ MESSAGES ═══ -->
 {% if messages %}
 <div class="alerts-fixed" id="alertsBox">
   {% for message in messages %}
@@ -621,9 +514,7 @@
     {% else %}<i class="bi bi-info-circle-fill"></i>
     {% endif %}
     <span>{{ message }}</span>
-    <button class="alert-close" onclick="this.parentElement.remove()">
-      <i class="bi bi-x"></i>
-    </button>
+    <button class="alert-close" onclick="this.parentElement.remove()"><i class="bi bi-x"></i></button>
   </div>
   {% endfor %}
 </div>
@@ -631,127 +522,90 @@
   document.querySelectorAll('.alert-toast').forEach(function(el) {
     setTimeout(function() {
       el.style.transition = 'opacity .4s, transform .4s';
-      el.style.opacity = '0';
-      el.style.transform = 'translateX(110%)';
+      el.style.opacity = '0'; el.style.transform = 'translateX(110%)';
       setTimeout(function() { el.remove(); }, 400);
     }, 4500);
   });
 </script>
 {% endif %}
 
-
-<!-- ═══════════════════════════════════════════
-     MAIN
-═══════════════════════════════════════════ -->
 <main>
-  <div class="container py-4">
-    {% block content %}{% endblock %}
-  </div>
+  <div class="container py-4">{% block content %}{% endblock %}</div>
 </main>
 
-
-<!-- ═══════════════════════════════════════════
-     FOOTER
-═══════════════════════════════════════════ -->
 <footer class="footer">
   <div class="container">
     <div class="row align-items-center gy-3">
-
       <div class="col-md-4">
         <div class="footer-brand mb-1">Shop<span>Uz</span></div>
         <div style="font-size:.8rem;">O'zbekiston's Modern Marketplace</div>
       </div>
-
       <div class="col-md-4 text-center">
         <div class="section-label mb-2" style="color:rgba(255,255,255,.3);">Sahifalar</div>
         <ul class="footer-links justify-content-center">
           <li><a href="{% url 'product-list' %}">Mahsulotlar</a></li>
+          {% if user.is_authenticated and user.role == 'user' %}
           <li><a href="{% url 'wishlist' %}">Wishlist</a></li>
           <li><a href="{% url 'cart' %}">Savat</a></li>
           <li><a href="{% url 'order-list' %}">Buyurtmalar</a></li>
+          {% endif %}
+          {% if user.is_authenticated and user.role == 'seller' %}
+          <li><a href="{% url 'seller-orders' %}">Buyurtmalar</a></li>
+          <li><a href="{% url 'seller-refunds' %}">Refundlar</a></li>
+          {% endif %}
+          {% if user.is_authenticated and user.role == 'admin' or user.is_authenticated and user.is_staff %}
+          <li><a href="{% url 'seller-orders' %}">Buyurtmalar</a></li>
+          <li><a href="{% url 'seller-refunds' %}">Refundlar</a></li>
+          {% endif %}
           <li><a href="{% url 'compare' %}">Taqqoslash</a></li>
         </ul>
       </div>
-
       <div class="col-md-4 text-md-end">
         {% if user.is_authenticated %}
         <ul class="footer-links justify-content-md-end mb-2">
           <li><a href="{% url 'profile' %}">Profil</a></li>
-          <li><a href="{% url 'address-list' %}">Manzillar</a></li>
-          <li><a href="{% url 'activity-log' %}">Faollik</a></li>
+          <li><a href="{% url 'activity-log' %}">Faoliyat</a></li>
+          {% if user.role == 'user' %}
+          <li><a href="{% url 'user_dashboard' %}">UzBank</a></li>
+          {% endif %}
+          {% if user.role == 'seller' %}
+          <li><a href="{% url 'seller-orders' %}">Buyurtmalar</a></li>
+          <li><a href="{% url 'seller-refunds' %}">Refundlar</a></li>
+          {% endif %}
+          {% if user.role == 'admin' or user.is_staff %}
+          <li><a href="{% url 'admin-dashboard' %}">Admin</a></li>
+          <li><a href="{% url 'seller-orders' %}">Buyurtmalar</a></li>
+          <li><a href="{% url 'seller-refunds' %}">Refundlar</a></li>
+          {% endif %}
         </ul>
         {% endif %}
-        <div style="font-size:.75rem; color:rgba(255,255,255,.3);">
+        <div style="font-size:.75rem;color:rgba(255,255,255,.3);">
           © 2025 ShopUz. Barcha huquqlar himoyalangan.
         </div>
       </div>
-
     </div>
   </div>
 </footer>
 
-
-<!-- Scroll top -->
 <div id="scroll-top" title="Tepaga" onclick="window.scrollTo({top:0,behavior:'smooth'})">
   <i class="bi bi-arrow-up"></i>
 </div>
 
-
-<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  /* Scroll-to-top */
   const scrollBtn = document.getElementById('scroll-top');
-  window.addEventListener('scroll', () => {
-    scrollBtn.classList.toggle('show', window.scrollY > 320);
-  });
-
-  /* Card entrance animation */
-  const observer = new IntersectionObserver(entries => {
+  window.addEventListener('scroll', () => { scrollBtn.classList.toggle('show', window.scrollY > 320); });
+  const obs = new IntersectionObserver(entries => {
     entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.style.opacity = '1';
-        e.target.style.transform = 'translateY(0)';
-      }
+      if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'translateY(0)'; }
     });
   }, { threshold: .08 });
-
   document.querySelectorAll('.card-custom').forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(20px)';
+    el.style.opacity = '0'; el.style.transform = 'translateY(20px)';
     el.style.transition = 'opacity .4s ease, transform .4s ease';
-    observer.observe(el);
+    obs.observe(el);
   });
-
-  /* Global JS toast helper */
-  function showToast(msg, type = 'success') {
-    const icons = {
-      success: 'check-circle-fill',
-      error:   'x-circle-fill',
-      warning: 'exclamation-triangle-fill',
-      info:    'info-circle-fill',
-    };
-    let box = document.getElementById('alertsBox');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'alertsBox';
-      box.className = 'alerts-fixed';
-      document.body.appendChild(box);
-    }
-    const el = document.createElement('div');
-    el.className = `alert-toast ${type}`;
-    el.innerHTML = `<i class="bi bi-${icons[type]||icons.info}"></i><span>${msg}</span>
-      <button class="alert-close" onclick="this.parentElement.remove()"><i class="bi bi-x"></i></button>`;
-    box.appendChild(el);
-    setTimeout(() => {
-      el.style.transition = 'opacity .4s, transform .4s';
-      el.style.opacity = '0';
-      el.style.transform = 'translateX(110%)';
-      setTimeout(() => el.remove(), 400);
-    }, 4500);
-  }
 </script>
-
 {% block extra_js %}{% endblock %}
 </body>
 </html>
